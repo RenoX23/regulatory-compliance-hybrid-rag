@@ -106,11 +106,12 @@ def health_check() -> Dict[str, Any]:
                 "ready": dense_count > 0 and sparse_count > 0,
             },
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Health check failed")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Service initialization error: {str(e)}",
-        )
+            detail="Service initialization failed.",
+        ) from None
 
 
 @app.get("/index/status", tags=["Indexing"])
@@ -149,11 +150,12 @@ def query_regulatory_corpus(request: QueryRequest) -> QueryResponse:
         pipeline = get_pipeline()
         response = pipeline.query(request)
         return response
-    except Exception as e:
+    except Exception:
+        logger.exception("Regulatory query failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Retrieval or generation pipeline error: {str(e)}",
-        )
+            detail="Retrieval or generation failed.",
+        ) from None
 
 
 @app.get("/benchmark/summary", tags=["Evaluation"])

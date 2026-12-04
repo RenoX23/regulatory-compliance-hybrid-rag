@@ -31,3 +31,14 @@ def test_source_search_fails_without_leaking_internal_error(monkeypatch):
     response = client.post("/experimental/source-search", json={"query": "valid query"})
     assert response.status_code == 503
     assert "internal secret path" not in response.text
+
+
+def test_legacy_query_and_health_do_not_expose_internal_errors(monkeypatch):
+    def fail():
+        raise RuntimeError("internal secret path")
+
+    monkeypatch.setattr(api, "get_pipeline", fail)
+    client = TestClient(api.app)
+    for response in [client.get("/health"), client.post("/query", json={"query": "valid query"})]:
+        assert response.status_code in (500, 503)
+        assert "internal secret path" not in response.text
