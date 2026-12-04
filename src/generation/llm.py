@@ -81,7 +81,7 @@ class DeterministicComplianceGenerator(BaseLLMGenerator):
     """Deterministic local compliance synthesizer.
 
     Used when no external API key is active or during offline CI/unit testing.
-    Extracts relevant legal sentences and formats strict citations without hallucination.
+    Returns retrieved passages with citations; it does not verify legal applicability.
     """
 
     def generate(self, query: str, contexts: List[RetrievalResult]) -> str:
@@ -107,9 +107,9 @@ class DeterministicComplianceGenerator(BaseLLMGenerator):
             citations.append(f"[{c.metadata.citation}]")
 
         answer_lines = [
-            "### COMPLIANCE AUDIT DETERMINATION",
+            "### RETRIEVED PASSAGES",
             "",
-            f"**Legal Finding**: The relevant regulatory provisions governing '{query}' are established under official directives as summarized below:",
+            f"Retrieved passages for '{query}' are shown below. Their applicability and support for an answer require review:",
             "",
             "\n\n".join(findings),
             "",

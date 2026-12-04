@@ -70,8 +70,8 @@ class QueryResponse(BaseModel):
     """Final grounded answer with citations and verified context."""
     query: str
     answer: str
-    grounded: bool = Field(..., description="True if query met confidence threshold and has citations")
-    confidence_score: float = Field(..., description="Highest reranker score or composite confidence")
+    grounded: bool = Field(..., description="True when retrieved metadata matches generated citations; not a claim-support check")
+    confidence_score: float = Field(..., description="Highest reranker score; not a calibrated probability of correctness")
     citations: List[str] = Field(default_factory=list, description="Extracted official regulatory citations")
     retrieved_chunks: List[RetrievalResult] = Field(default_factory=list)
     latency_breakdown_ms: Dict[str, float] = Field(default_factory=dict)
