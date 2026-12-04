@@ -6,4 +6,6 @@ The 2024 RBI FAQ is retained as a **historical reference**, not an authoritative
 
 The 2025 digital lending directions snapshot is watermarked **Withdrawn** on all 24 pages. It is a historical snapshot, not current guidance, and is not indexed by the application.
 
+The NBFC credit facilities directions are an RBI snapshot updated 15 July 2026. They apply to a specific regulated-entity category; later amendments and linked annexes still need review. This file is not indexed by the application.
+
 Run `python corpus/verify.py` to verify the snapshots against their recorded SHA-256 hashes.

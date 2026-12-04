@@ -26,5 +26,20 @@
     "status": "withdrawn",
     "status_note": "The downloaded original PDF is watermarked Withdrawn on every page. Replacement provisions and applicability by regulated entity require review; historical reference only.",
     "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848"
+  },
+  {
+    "id": "rbi-nbfc-credit-2026",
+    "title": "Reserve Bank of India (Non-Banking Financial Companies – Credit Facilities) Directions, 2025",
+    "issuer": "Reserve Bank of India",
+    "source_url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/347MD5CC21D3597C04354B67A42A1A4CB439C.PDF",
+    "document_issued": "2025-11-28",
+    "document_updated": "2026-07-15",
+    "downloaded": "2026-12-04",
+    "filename": "rbi-nbfc-credit-2026.pdf",
+    "sha256": "0b5f49f8de6cc832e17de1298fd705764c907b819d9e2db97b4af3b909b5ccb7",
+    "pages": 54,
+    "status": "dated-snapshot",
+    "status_note": "NBFC-specific directions updated July 15, 2026; later changes and linked annexes require review. Not a guarantee of current law.",
+    "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12957"
   }
 ]
