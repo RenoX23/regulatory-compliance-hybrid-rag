@@ -12,5 +12,19 @@
     "status": "historical-reference",
     "status_note": "Explains 2023 guidelines. RBI Digital Lending Directions, 2025 list those guidelines among repealed circulars; subsequent applicability must be reviewed separately.",
     "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848"
+  },
+  {
+    "id": "rbi-digital-lending-2025",
+    "title": "Reserve Bank of India (Digital Lending) Directions, 2025",
+    "issuer": "Reserve Bank of India",
+    "source_url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/36NT8C402BE7C2A349E0BFFF3C526668CD7A.PDF",
+    "document_issued": "2025-05-08",
+    "downloaded": "2026-12-04",
+    "filename": "rbi-digital-lending-2025.pdf",
+    "sha256": "2dd838cf9bcb58f27bec0c0f5485cf1c764ad238454dea8c9041516375d2321b",
+    "pages": 24,
+    "status": "version-review-required",
+    "status_note": "Original 2025 directions; subsequent changes and applicability by regulated entity require review before use.",
+    "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848"
   }
 ]
