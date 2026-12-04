@@ -40,9 +40,14 @@ class OfficialSnapshotIndex:
         if not any(tokens):
             raise ValueError("Source corpus contains no searchable tokens")
         self.sparse = BM25Okapi(tokens)
+        vectors = np.asarray(embeddings.embed_documents(texts), dtype=np.float32)
         self.client = chromadb.EphemeralClient()
         self.dense = self.client.create_collection(name=f"official_{uuid4().hex}", metadata={"hnsw:space": "cosine"})
-        self.dense.add(ids=ids, documents=texts, embeddings=np.asarray(embeddings.embed_documents(texts), dtype=np.float32))
+        try:
+            self.dense.add(ids=ids, documents=texts, embeddings=vectors)
+        except Exception:
+            self.client.delete_collection(name=self.dense.name)
+            raise
 
     def search(self, query: str, top_k: int = 3, candidate_k: int = 20) -> list[dict[str, Any]]:
         """Fuse dense and positive-scoring BM25 ranks, preserving source metadata."""

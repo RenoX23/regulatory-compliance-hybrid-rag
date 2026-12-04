@@ -1,7 +1,10 @@
 """Check isolated source search without model downloads."""
 
+from unittest.mock import Mock
+
 import pytest
 
+from src.indexing import official_index
 from src.indexing.embeddings import BaseEmbeddings
 from src.indexing.official_index import OfficialSnapshotIndex, expand_regulatory_query
 
@@ -52,3 +55,15 @@ def test_search_rejects_empty_query_and_duplicate_ids() -> None:
 def test_abbreviation_expansion_requires_complete_phrase() -> None:
     assert expand_regulatory_query("Default Loss Guarantee cap").endswith(" DLG")
     assert expand_regulatory_query("loss of guarantee").endswith("guarantee")
+
+
+def test_failed_collection_population_is_cleaned_up(monkeypatch) -> None:
+    collection = Mock(name="broken-collection")
+    collection.name = "broken"
+    collection.add.side_effect = RuntimeError("index failed")
+    client = Mock()
+    client.create_collection.return_value = collection
+    monkeypatch.setattr(official_index.chromadb, "EphemeralClient", lambda: client)
+    with pytest.raises(RuntimeError, match="index failed"):
+        OfficialSnapshotIndex([{"chunk_id": "a", "text": "regulatory document"}], TestEmbeddings())
+    client.delete_collection.assert_called_once_with(name="broken")
