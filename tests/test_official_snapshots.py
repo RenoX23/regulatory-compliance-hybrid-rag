@@ -7,7 +7,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from src.ingestion.official_snapshots import extract_snapshot
+from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
 
 def make_source(directory: Path) -> Path:
@@ -48,3 +48,17 @@ def test_extract_rejects_wrong_page_count(tmp_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="Page count mismatch"):
         extract_snapshot(tmp_path, "example")
+
+
+def test_chunking_preserves_page_boundaries_and_overlap() -> None:
+    pages = [{"source_id": "sample", "page_number": 1, "text": "one two three four five"},
+             {"source_id": "sample", "page_number": 2, "text": "six seven"}]
+    chunks = chunk_source_pages(pages, chunk_size=3, overlap=1)
+    assert [c["text"] for c in chunks] == ["one two three", "three four five", "six seven"]
+    assert [c["page_number"] for c in chunks] == [1, 1, 2]
+    assert len({c["chunk_id"] for c in chunks}) == 3
+
+
+def test_chunking_rejects_invalid_overlap() -> None:
+    with pytest.raises(ValueError, match="overlap"):
+        chunk_source_pages([], chunk_size=2, overlap=2)

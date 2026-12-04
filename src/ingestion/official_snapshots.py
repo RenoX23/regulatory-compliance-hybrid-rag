@@ -36,3 +36,22 @@ def extract_snapshot(directory: Path, source_id: str) -> list[dict]:
         }
         for page in pages if page.text.strip()
     ]
+
+
+def chunk_source_pages(pages: list[dict], chunk_size: int = 250, overlap: int = 30) -> list[dict]:
+    """Split pages into bounded word windows without crossing page boundaries."""
+    if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
+        raise ValueError("Require chunk_size > 0 and 0 <= overlap < chunk_size")
+    chunks = []
+    for page in pages:
+        words = page["text"].split()
+        start = 0
+        while start < len(words):
+            end = min(start + chunk_size, len(words))
+            chunk = {**page, "text": " ".join(words[start:end])}
+            chunk["chunk_id"] = f"{page['source_id']}-p{page['page_number']}-w{start}"
+            chunks.append(chunk)
+            if end == len(words):
+                break
+            start = end - overlap
+    return chunks
