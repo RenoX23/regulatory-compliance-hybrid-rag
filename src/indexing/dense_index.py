@@ -3,6 +3,8 @@
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import chromadb
+import numpy as np
+from chromadb.api.types import Metadata, Where
 from chromadb.config import Settings as ChromaSettings
 from rich.console import Console
 
@@ -52,7 +54,7 @@ class ChromaDenseIndex:
             documents = [c.content for c in batch]
 
             # Serialize metadata ensuring all values are str, int, float, or bool
-            metadatas = []
+            metadatas: list[Metadata] = []
             for c in batch:
                 meta_dict = c.metadata.model_dump()
                 flat_meta: Dict[str, Any] = {}
@@ -69,7 +71,7 @@ class ChromaDenseIndex:
             self.collection.upsert(
                 ids=ids,
                 documents=documents,
-                embeddings=embeddings,
+                embeddings=np.asarray(embeddings, dtype=np.float32),
                 metadatas=metadatas
             )
 
@@ -87,12 +89,12 @@ class ChromaDenseIndex:
 
         query_embedding = self.embedding_provider.embed_query(query_text)
 
-        where_clause = None
+        where_clause: Optional[Where] = None
         if regulator_filter:
             where_clause = {"regulator": regulator_filter.value}
 
         res = self.collection.query(
-            query_embeddings=[query_embedding],
+            query_embeddings=np.asarray([query_embedding], dtype=np.float32),
             n_results=min(top_k, self.count()),
             where=where_clause,
             include=["documents", "metadatas", "distances"]
@@ -102,6 +104,9 @@ class ChromaDenseIndex:
         if not res["ids"] or not res["ids"][0]:
             return results
 
+        if res["documents"] is None or res["metadatas"] is None or res["distances"] is None:
+            raise RuntimeError("Chroma query omitted requested documents, metadata, or distances")
+
         ids = res["ids"][0]
         docs = res["documents"][0]
         metadatas = res["metadatas"][0]
@@ -110,19 +115,10 @@ class ChromaDenseIndex:
         for rank_idx, (cid, doc, meta, dist) in enumerate(zip(ids, docs, metadatas, distances), start=1):
             # Cosine distance in Chroma: dist = 1 - cosine_similarity. Similarity = 1 - dist.
             similarity = max(0.0, min(1.0, 1.0 - float(dist)))
-            chunk_meta = ChunkMetadata(
-                chunk_id=meta.get("chunk_id", cid),
-                doc_id=meta.get("doc_id", "unknown"),
-                regulator=Regulator(meta.get("regulator", "STATUTORY")),
-                title=meta.get("title", ""),
-                circular_number=meta.get("circular_number", ""),
-                issue_date=meta.get("issue_date", ""),
-                section_number=meta.get("section_number", ""),
-                section_title=meta.get("section_title", ""),
-                clause_number=meta.get("clause_number", ""),
-                page_number=int(meta.get("page_number", 1)),
-                citation=meta.get("citation", "")
-            )
+            chunk_meta = ChunkMetadata.model_validate({
+                "chunk_id": cid, "doc_id": "unknown", "regulator": "STATUTORY",
+                "title": "", "circular_number": "", "issue_date": "", "citation": "", **meta,
+            })
 
             results.append(
                 RetrievalResult(

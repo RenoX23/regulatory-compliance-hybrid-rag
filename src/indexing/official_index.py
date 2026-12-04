@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 import chromadb
+import numpy as np
 from rank_bm25 import BM25Okapi
 
 from src.indexing.embeddings import BaseEmbeddings
@@ -41,7 +42,7 @@ class OfficialSnapshotIndex:
         self.sparse = BM25Okapi(tokens)
         self.client = chromadb.EphemeralClient()
         self.dense = self.client.create_collection(name=f"official_{uuid4().hex}", metadata={"hnsw:space": "cosine"})
-        self.dense.add(ids=ids, documents=texts, embeddings=embeddings.embed_documents(texts))
+        self.dense.add(ids=ids, documents=texts, embeddings=np.asarray(embeddings.embed_documents(texts), dtype=np.float32))
 
     def search(self, query: str, top_k: int = 3, candidate_k: int = 20) -> list[dict[str, Any]]:
         """Fuse dense and positive-scoring BM25 ranks, preserving source metadata."""
@@ -51,7 +52,7 @@ class OfficialSnapshotIndex:
             raise ValueError("top_k and candidate_k must be positive")
         candidate_k = min(candidate_k, len(self.ids))
         dense_ids = self.dense.query(
-            query_embeddings=[self.embeddings.embed_query(query)], n_results=candidate_k
+            query_embeddings=np.asarray([self.embeddings.embed_query(query)], dtype=np.float32), n_results=candidate_k
         )["ids"][0]
         scores = self.sparse.get_scores(self.tokenizer.tokenize(expand_regulatory_query(query)))
         sparse_order = sorted(range(len(scores)), key=lambda index: scores[index], reverse=True)

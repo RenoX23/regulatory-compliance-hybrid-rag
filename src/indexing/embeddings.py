@@ -44,6 +44,8 @@ class SentenceTransformerEmbeddings(BaseEmbeddings):
             self._dimension = self.model.get_embedding_dimension()
         else:
             self._dimension = self.model.get_sentence_embedding_dimension()
+        if self._dimension is None:
+            raise ValueError(f"Embedding model {self.model_name} did not report a dimension")
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         """Batch embed document strings with normalization."""
@@ -68,6 +70,8 @@ class SentenceTransformerEmbeddings(BaseEmbeddings):
 
     @property
     def dimension(self) -> int:
+        if self._dimension is None:
+            raise ValueError("Embedding dimension is unavailable")
         return self._dimension
 
 
