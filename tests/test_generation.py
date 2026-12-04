@@ -95,3 +95,21 @@ def test_provider_selection_respects_explicit_configuration(monkeypatch):
     monkeypatch.setattr(settings, "DEFAULT_LLM_PROVIDER", "unknown")
     with pytest.raises(ValueError, match="Unsupported DEFAULT_LLM_PROVIDER"):
         get_llm_generator()
+
+
+def test_cloud_generators_configure_timeouts(monkeypatch):
+    from unittest.mock import Mock
+
+    import groq
+    from google import genai
+
+    from src.generation.llm import GeminiGenerator, GroqGenerator
+
+    google_client, groq_client = Mock(), Mock()
+    monkeypatch.setattr(genai, "Client", google_client)
+    monkeypatch.setattr(groq, "Groq", groq_client)
+    monkeypatch.setattr(settings, "OUTBOUND_TIMEOUT_SECONDS", 12.5)
+    GeminiGenerator(api_key="test-key")
+    GroqGenerator(api_key="test-key")
+    assert google_client.call_args.kwargs["http_options"].timeout == 12500
+    assert groq_client.call_args.kwargs["timeout"] == 12.5

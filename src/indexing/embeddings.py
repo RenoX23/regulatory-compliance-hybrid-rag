@@ -82,11 +82,15 @@ class GeminiEmbeddings(BaseEmbeddings):
 
     def __init__(self, api_key: Optional[str] = None, model: str = "models/text-embedding-004"):
         from google import genai
+        from google.genai import types
 
         self.api_key = api_key or settings.GEMINI_API_KEY
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY must be provided for GeminiEmbeddings")
-        self.client = genai.Client(api_key=self.api_key)
+        self.client = genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(timeout=int(settings.OUTBOUND_TIMEOUT_SECONDS * 1000)),
+        )
         self.model = model
         self._dimension = 768
 

@@ -39,6 +39,8 @@ python -m eval.official_retrieval
 
 For tests, install development dependencies with `pip install -e ".[dev]"`, then run `python -m pytest tests/ -v`. The FastAPI service can be started with `uvicorn src.api:app --port 8000`.
 
+The deterministic generator is the default. Cloud providers require explicit configuration and credentials; `OUTBOUND_TIMEOUT_SECONDS` sets their request timeout (30 seconds by default).
+
 ## Project layout
 
 - `src/ingestion/`, `src/indexing/`, `src/retrieval/`, `src/generation/`: ingestion, search, fusion, and generation.

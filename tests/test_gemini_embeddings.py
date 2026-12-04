@@ -6,6 +6,7 @@ from unittest.mock import Mock
 import pytest
 
 from src.indexing.embeddings import GeminiEmbeddings
+from src.config import settings
 
 
 def test_gemini_reads_embeddings_response_and_rejects_empty_result():
@@ -19,3 +20,13 @@ def test_gemini_reads_embeddings_response_and_rejects_empty_result():
     models.embed_content.return_value = SimpleNamespace(embeddings=[])
     with pytest.raises(ValueError, match="empty embedding"):
         provider.embed_query("question")
+
+
+def test_gemini_embedding_client_configures_timeout(monkeypatch):
+    from google import genai
+
+    client = Mock()
+    monkeypatch.setattr(genai, "Client", client)
+    monkeypatch.setattr(settings, "OUTBOUND_TIMEOUT_SECONDS", 12.5)
+    GeminiEmbeddings(api_key="test-key")
+    assert client.call_args.kwargs["http_options"].timeout == 12500

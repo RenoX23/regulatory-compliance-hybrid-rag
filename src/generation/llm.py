@@ -32,7 +32,10 @@ class GeminiGenerator(BaseLLMGenerator):
         if not self.api_key:
             raise ValueError("GEMINI_API_KEY must be set to use GeminiGenerator")
 
-        self.client = genai.Client(api_key=self.api_key)
+        self.client = genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(timeout=int(settings.OUTBOUND_TIMEOUT_SECONDS * 1000)),
+        )
         self.types = types
 
     def generate(self, query: str, contexts: List[RetrievalResult]) -> str:
@@ -60,7 +63,7 @@ class GroqGenerator(BaseLLMGenerator):
         if not self.api_key:
             raise ValueError("GROQ_API_KEY must be set to use GroqGenerator")
 
-        self.client = Groq(api_key=self.api_key)
+        self.client = Groq(api_key=self.api_key, timeout=settings.OUTBOUND_TIMEOUT_SECONDS)
 
     def generate(self, query: str, contexts: List[RetrievalResult]) -> str:
         prompt = build_rag_prompt(query, contexts)
