@@ -1,6 +1,7 @@
 """Small exploratory retrieval check against the original RBI PDF snapshot."""
 
 import json
+import argparse
 from pathlib import Path
 
 from src.indexing.embeddings import SentenceTransformerEmbeddings
@@ -8,11 +9,11 @@ from src.indexing.official_index import OfficialSnapshotIndex
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
 
-def run() -> dict:
+def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json") -> dict:
     """Compare dense and hybrid hit rate on the reviewed passage examples."""
     root = Path(__file__).resolve().parent.parent
-    cases = json.loads((root / "eval" / "official_retrieval_cases.json").read_text(encoding="utf-8"))
-    chunks = chunk_source_pages(extract_snapshot(root / "corpus", "rbi-digital-lending-2025"))
+    cases = json.loads((root / "eval" / cases_file).read_text(encoding="utf-8"))
+    chunks = chunk_source_pages(extract_snapshot(root / "corpus", source_id))
     embedding = SentenceTransformerEmbeddings()
     index = OfficialSnapshotIndex(chunks, embedding)
     records = []
@@ -28,11 +29,15 @@ def run() -> dict:
                             "hybrid_pages": [c["page_number"] for c in hybrid]})
     finally:
         index.close()
-    return {"model": embedding.model_name, "source": "rbi-digital-lending-2025",
+    return {"model": embedding.model_name, "source": source_id,
             "source_status": chunks[0]["version_status"], "queries": len(records),
             "dense_hits_at_3": sum(r["dense_hit"] for r in records),
             "hybrid_hits_at_3": sum(r["hybrid_hit"] for r in records), "cases": records}
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", default="rbi-digital-lending-2025")
+    parser.add_argument("--cases", default="official_retrieval_cases.json")
+    args = parser.parse_args()
+    print(json.dumps(run(args.source, args.cases), indent=2))

@@ -2,14 +2,19 @@
 
 import json
 from pathlib import Path
+import pytest
 
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
 
-def test_each_case_identifies_a_source_passage() -> None:
+@pytest.mark.parametrize(("filename", "source_id"), [
+    ("official_retrieval_cases.json", "rbi-digital-lending-2025"),
+    ("nbfc_retrieval_cases.json", "rbi-nbfc-credit-2026"),
+])
+def test_each_case_identifies_a_source_passage(filename: str, source_id: str) -> None:
     root = Path(__file__).resolve().parent.parent
-    cases = json.loads((root / "eval" / "official_retrieval_cases.json").read_text(encoding="utf-8"))
-    chunks = chunk_source_pages(extract_snapshot(root / "corpus", "rbi-digital-lending-2025"))
+    cases = json.loads((root / "eval" / filename).read_text(encoding="utf-8"))
+    chunks = chunk_source_pages(extract_snapshot(root / "corpus", source_id))
     assert len({case["id"] for case in cases}) == len(cases)
     for case in cases:
         assert any(chunk["page_number"] == case["page"] and case["evidence"].lower() in chunk["text"].lower()

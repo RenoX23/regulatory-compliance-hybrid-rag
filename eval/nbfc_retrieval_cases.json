@@ -1,0 +1,7 @@
+[
+  {"id": "nbfc-dlg-cap", "query": "What is the default loss guarantee cap for an NBFC portfolio?", "page": 24, "evidence": "shall not exceed five per cent"},
+  {"id": "nbfc-invocation", "query": "When must an NBFC invoke a default loss guarantee?", "page": 27, "evidence": "maximum overdue period of 120 days"},
+  {"id": "nbfc-data-storage", "query": "Where must NBFC digital lending customer data be stored?", "page": 20, "evidence": "servers located within India"},
+  {"id": "nbfc-complaints", "query": "Who remains responsible for digital lending grievance redressal?", "page": 19, "evidence": "responsibility of grievance redressal shall continue to remain with the NBFC"},
+  {"id": "nbfc-credit-limit", "query": "Can an NBFC automatically increase a borrower's credit limit?", "page": 16, "evidence": "no automatic increase in credit limit"}
+]
