@@ -1,0 +1,12 @@
+[
+  {"id":"fresh-outsourcing","query":"Does outsourcing to a lending service provider remove an NBFC's regulatory responsibilities?","page":14,"evidence":"dilute or absolve the NBFC"},
+  {"id":"fresh-loan-contract","query":"How are signed loan documents delivered to the borrower?","page":16,"evidence":"registered and verified email / SMS"},
+  {"id":"fresh-lsp-fees","query":"Who pays the charges owed to a lending service provider?","page":18,"evidence":"paid directly by the NBFC"},
+  {"id":"fresh-ombudsman","query":"When can a borrower approach the RBI complaint management system after no reply?","page":19,"evidence":"not received any reply within 30 days"},
+  {"id":"fresh-biometric","query":"Can an NBFC store biometric information?","page":20,"evidence":"no biometric data is stored / collected"},
+  {"id":"fresh-cic","query":"Should digital lending loans be reported to credit information companies?","page":21,"evidence":"reported by them to CICs irrespective of its nature / tenor"},
+  {"id":"fresh-dla-rbi","query":"Which portal receives NBFC digital lending app reports?","page":21,"evidence":"Centralised Information Management System (CIMS)"},
+  {"id":"fresh-dlg-contract","query":"What kind of contract must back a default loss guarantee arrangement?","page":24,"evidence":"explicit and legally enforceable contract"},
+  {"id":"fresh-dlg-capital","query":"How does an NBFC DLG provider treat the outstanding guarantee for capital?","page":27,"evidence":"deduct full amount of the DLG which is outstanding from its capital"},
+  {"id":"fresh-dlg-disclosure","query":"How frequently must lending service providers disclose default loss guarantee portfolios?","page":27,"evidence":"made on a monthly basis"}
+]
