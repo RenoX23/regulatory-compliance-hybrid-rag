@@ -91,7 +91,9 @@ class GeminiEmbeddings(BaseEmbeddings):
                 model=self.model,
                 contents=text
             )
-            embeddings.append(res.embedding.values)
+            if not res.embeddings or not res.embeddings[0].values:
+                raise ValueError("Gemini returned an empty embedding")
+            embeddings.append(res.embeddings[0].values)
         return embeddings
 
     def embed_query(self, text: str) -> List[float]:
@@ -99,7 +101,9 @@ class GeminiEmbeddings(BaseEmbeddings):
             model=self.model,
             contents=text
         )
-        return res.embedding.values
+        if not res.embeddings or not res.embeddings[0].values:
+            raise ValueError("Gemini returned an empty embedding")
+        return res.embeddings[0].values
 
     @property
     def dimension(self) -> int:
