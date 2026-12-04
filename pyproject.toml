@@ -46,4 +46,7 @@ eval = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "corpus*"]
+
+[tool.setuptools.package-data]
+corpus = ["*.json", "*.pdf"]
