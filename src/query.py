@@ -15,7 +15,7 @@ console = Console()
 def run_query(
     query_str: str,
     top_k: int = 3,
-    regulator: str = None,
+    regulator: str | None = None,
     no_rerank: bool = False
 ):
     """Execute query through pipeline and print structured audit report."""
@@ -40,7 +40,7 @@ def run_query(
     resp = pipeline.query(req)
 
     # 1. Answer Panel
-    grounding_status = "[green]GROUNDED WITH OFFICIAL CITATIONS[/green]" if resp.grounded else "[yellow]UNVERIFIED / DECLINED[/yellow]"
+    grounding_status = "[green]CITATION METADATA MATCHED[/green]" if resp.grounded else "[yellow]UNVERIFIED / DECLINED[/yellow]"
     console.print(
         Panel(
             resp.answer,
@@ -51,11 +51,11 @@ def run_query(
 
     # 2. Citations Table
     if resp.citations:
-        cite_table = Table(title="Verified Regulatory Citations", show_lines=True)
+        cite_table = Table(title="Matched Citation Metadata", show_lines=True)
         cite_table.add_column("#", style="cyan", width=4)
         cite_table.add_column("Citation", style="yellow")
-        for idx, c in enumerate(resp.citations, start=1):
-            cite_table.add_row(str(idx), c)
+        for idx, citation in enumerate(resp.citations, start=1):
+            cite_table.add_row(str(idx), citation)
         console.print(cite_table)
 
     # 3. Context Passages Table
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     parser.add_argument("query", nargs="?", default="What is the statutory notice period for cheque bounce under Section 138 of NI Act?", help="Compliance question")
     parser.add_argument("--top-k", type=int, default=3, help="Number of context passages")
     parser.add_argument("--regulator", type=str, choices=["RBI", "SEBI", "STATUTORY"], default=None, help="Filter by regulator")
-    parser.add_argument("--no-rerank", action="store_true", help="Disable cross-encoder reranking")
+    parser.add_argument("--no-rerank", action="store_true", help="Return passages only without reranking or answer generation")
     args = parser.parse_args()
 
     run_query(
