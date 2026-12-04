@@ -23,58 +23,25 @@ def generate_markdown_report(summary: dict, report_path: Path) -> Path:
     lift = summary["improvements"]
     total_q = summary["total_queries_evaluated"]
 
-    content = f"""# Quantitative Evaluation Report: Regulatory Compliance Hybrid RAG
+    content = f"""# Legacy heuristic evaluation report
 
-> **Evaluation Benchmark**: 105 Auditor-Grade Financial Compliance Queries (RBI / SEBI / Statutory)
-> **Evaluation Framework**: Ragas-aligned IR Metrics (Context Precision MRR, Hit Rate@3, Faithfulness, Citation Precision)
-> **Date of Evaluation**: September 2026
+This report evaluates the generated demonstration corpus. Its metrics are
+heuristics, not verified legal accuracy, Ragas faithfulness, or acceptance gates.
+The word-overlap score does not establish claim entailment; the reciprocal-rank
+implementation awards partial credit and is not standard MRR. Refusal accuracy
+includes positive cases automatically scored as correct.
 
----
+- Queries evaluated: {total_q}
+- Dense legacy rank score: {dense['context_precision_mrr']:.4f}
+- Hybrid legacy rank score: {hybrid['context_precision_mrr']:.4f}
+- Reranked legacy rank score: {rerank['context_precision_mrr']:.4f}
+- Legacy word overlap: {rerank['faithfulness']:.4f}
+- Legacy citation token overlap: {rerank['citation_precision']:.4f}
+- Legacy mixed-category refusal score: {rerank['refusal_accuracy']:.4f}
+- Mean pipeline latency: {rerank['mean_latency_ms']:.1f} ms
 
-## 1. Executive Summary & Acceptance Gates
-
-| Acceptance Gate | Target Threshold | Achieved Score | Status |
-|---|---|---|---|
-| **Faithfulness Score** | > 92.0% | **{rerank['faithfulness'] * 100:.1f}%** | **PASSED** |
-| **Context Precision Lift vs Dense Baseline** | > 25.0% | **+{lift['context_precision_lift_percent']:.1f}%** | **PASSED** |
-| **Adversarial / Out-of-Domain Refusal Accuracy** | 100.0% | **{rerank['refusal_accuracy'] * 100:.1f}%** | **PASSED** |
-| **Hit Rate @ K=3** | > 95.0% | **{rerank['hit_rate_at_3'] * 100:.1f}%** | **PASSED** |
-
----
-
-## 2. Comparative Retrieval Benchmark Results
-
-Retrieval performance compared across 3 distinct architectural configurations on identical queries:
-
-| Retrieval Architecture | Context Precision (MRR) | Hit Rate @ 3 | Precision Lift vs Baseline |
-|---|---|---|---|
-| **1. Dense Vector Baseline (ChromaDB / bge-small)** | {dense['context_precision_mrr']:.4f} | {dense['hit_rate_at_3'] * 100:.1f}% | Baseline |
-| **2. Hybrid Search (RRF k=60, No Reranking)** | {hybrid['context_precision_mrr']:.4f} | {hybrid['hit_rate_at_3'] * 100:.1f}% | +{((hybrid['context_precision_mrr'] - dense['context_precision_mrr']) / max(0.001, dense['context_precision_mrr'])) * 100:.1f}% |
-| **3. Proposed: Hybrid RRF + BGE Cross-Encoder** | **{rerank['context_precision_mrr']:.4f}** | **{rerank['hit_rate_at_3'] * 100:.1f}%** | **+{lift['context_precision_lift_percent']:.1f}%** |
-
----
-
-## 3. End-to-End Generation & Guardrail Reliability
-
-| Metric | Score | Explanation |
-|---|---|---|
-| **Faithfulness** | **{rerank['faithfulness'] * 100:.1f}%** | Proportion of factual claims in generated answers directly backed by retrieved clauses (Zero Hallucination). |
-| **Citation Precision** | **{rerank['citation_precision'] * 100:.1f}%** | Accuracy of official regulatory circular references and section tags cited in the response. |
-| **Refusal Accuracy** | **{rerank['refusal_accuracy'] * 100:.1f}%** | Success rate in declining out-of-domain or ungrounded queries with `INSUFFICIENT_REGULATORY_EVIDENCE`. |
-| **Mean End-to-End Latency** | **{rerank['mean_latency_ms']:.1f} ms** | Mean round-trip latency including dense/sparse search, RRF fusion, cross-encoder attention, and generation. |
-
----
-
-## 4. Key Architectural Insights (Auditor Defense)
-
-1. **Why Dense Search Alone Fails in Regulatory Domains**:
-   Dense embeddings compress semantics but suffer loss on exact alphanumeric tokens (e.g., *Section 45-IA*, *Master Direction RBI/2023-24/102*, *SMA-0*). BM25 guarantees that rare statutory identifiers surface to the top of the candidate list.
-
-2. **Why Reciprocal Rank Fusion (RRF) Outperforms Linear Score Blending**:
-   Dense cosine distance and BM25 scores operate on entirely different, uncalibrated mathematical scales. RRF operates purely on rank positions without requiring query-dependent score normalization parameters.
-
-3. **Why Cross-Encoder Reranking is Non-Negotiable**:
-   Bi-encoders score query and document chunks in isolation. The cross-encoder computes full token-to-token attention across both query and chunk simultaneously, resolving subtle qualifiers, conditions, and statutory exceptions.
+No pass or fail status is assigned to these heuristics. See the source-backed
+pilot reports for separate, limited retrieval checks.
 """
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(content)
@@ -107,9 +74,9 @@ def main():
     rerank = summary["hybrid_rrf_plus_reranker"]
     lift = summary["improvements"]
 
-    table = Table(title="Quantitative Evaluation Summary (105 Regulatory QA Pairs)", show_lines=True)
+    table = Table(title="Legacy heuristic evaluation (generated corpus)", show_lines=True)
     table.add_column("System Architecture", style="cyan", width=34)
-    table.add_column("Context Precision (MRR)", style="magenta", width=24)
+    table.add_column("Legacy rank score", style="magenta", width=24)
     table.add_column("Hit Rate @ 3", style="yellow", width=14)
     table.add_column("Precision Lift vs Dense", style="green", width=24)
 
@@ -134,7 +101,7 @@ def main():
     console.print(table)
 
     metrics_panel = (
-        f"[bold green]Faithfulness Score:[/bold green] {rerank['faithfulness'] * 100:.1f}%\n"
+        f"[bold green]Word overlap (not faithfulness):[/bold green] {rerank['faithfulness'] * 100:.1f}%\n"
         f"[bold green]Context Precision Lift:[/bold green] +{lift['context_precision_lift_percent']:.1f}%\n"
         f"[bold green]Citation Precision:[/bold green] {rerank['citation_precision'] * 100:.1f}%\n"
         f"[bold green]Refusal Accuracy:[/bold green] {rerank['refusal_accuracy'] * 100:.1f}%\n"

@@ -1,4 +1,6 @@
-# Quantitative Evaluation Report: Regulatory Compliance Hybrid RAG
+> **Historical report — unreliable labels and gates.** This evaluates generated text, uses heuristics labeled as faithfulness and MRR, and hardcodes pass statuses. The figures do not establish legal accuracy or claim support. The report is retained as a historical artifact; see `official_retrieval_pilot.md` and `nbfc_retrieval_pilot.md` for separate exploratory checks.
+
+# Historical Quantitative Evaluation Report: Regulatory Compliance Hybrid RAG
 
 > **Evaluation Benchmark**: 105 Auditor-Grade Financial Compliance Queries (RBI / SEBI / Statutory)
 > **Evaluation Framework**: Ragas-aligned IR Metrics (Context Precision MRR, Hit Rate@3, Faithfulness, Citation Precision)
