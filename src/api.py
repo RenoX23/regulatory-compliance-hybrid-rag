@@ -126,6 +126,8 @@ def health_check() -> Dict[str, Any]:
         pipeline = get_pipeline()
         dense_count = pipeline.indexer.dense_index.count()
         sparse_count = pipeline.indexer.sparse_index.count()
+        if dense_count == 0 or sparse_count == 0:
+            raise HTTPException(status_code=503, detail="Search indexes are not ready.")
         return {
             "status": "healthy",
             "service": "regulatory-compliance-hybrid-rag",
@@ -137,6 +139,8 @@ def health_check() -> Dict[str, Any]:
                 "ready": dense_count > 0 and sparse_count > 0,
             },
         }
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Health check failed")
         raise HTTPException(

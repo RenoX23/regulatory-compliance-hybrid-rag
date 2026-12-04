@@ -64,3 +64,15 @@ def test_legacy_query_and_health_do_not_expose_internal_errors(monkeypatch):
     for response in [client.get("/health"), client.post("/query", json={"query": "valid query"})]:
         assert response.status_code in (500, 503)
         assert "internal secret path" not in response.text
+
+
+def test_health_rejects_empty_indexes(monkeypatch):
+    from unittest.mock import Mock
+
+    pipeline = Mock()
+    pipeline.indexer.dense_index.count.return_value = 0
+    pipeline.indexer.sparse_index.count.return_value = 4
+    monkeypatch.setattr(api, "get_pipeline", lambda: pipeline)
+    response = TestClient(api.app).get("/health")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Search indexes are not ready."
