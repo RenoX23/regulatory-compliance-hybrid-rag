@@ -8,6 +8,9 @@ from src.indexing.embeddings import SentenceTransformerEmbeddings
 from src.indexing.official_index import OfficialSnapshotIndex, expand_regulatory_query
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
+EMBEDDING_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+RERANKER_REVISION = "2cfc18c9415c912f9d8155881c133215df768a70"
+
 
 def passage_hit(results: list[dict], case: dict) -> bool:
     """Return whether a result contains the labeled evidence on the labeled page."""
@@ -19,14 +22,14 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
     root = Path(__file__).resolve().parent.parent
     cases = json.loads((root / "eval" / cases_file).read_text(encoding="utf-8"))
     chunks = chunk_source_pages(extract_snapshot(root / "corpus", source_id), chunk_size=chunk_size, overlap=overlap)
-    embedding = SentenceTransformerEmbeddings()
+    embedding = SentenceTransformerEmbeddings(model_name="BAAI/bge-small-en-v1.5", device="cpu", revision=EMBEDDING_REVISION)
     index = OfficialSnapshotIndex(chunks, embedding)
     model = None
     records = []
     try:
         if rerank:
             from sentence_transformers import CrossEncoder
-            model = CrossEncoder("BAAI/bge-reranker-base", device="cpu")
+            model = CrossEncoder("BAAI/bge-reranker-base", device="cpu", revision=RERANKER_REVISION)
         for case in cases:
             dense_ids = index.dense.query(query_embeddings=[embedding.embed_query(case["query"])], n_results=3)["ids"][0]
             dense = [index.chunks[chunk_id] for chunk_id in dense_ids]
@@ -46,6 +49,7 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
     finally:
         index.close()
     return {"model": embedding.model_name, "source": source_id,
+            "embedding_revision": EMBEDDING_REVISION, "reranker_revision": RERANKER_REVISION if rerank else None,
             "chunk_size": chunk_size, "overlap": overlap,
             "source_status": chunks[0]["version_status"], "queries": len(records),
             "dense_hits_at_3": sum(r["dense_hit"] for r in records),

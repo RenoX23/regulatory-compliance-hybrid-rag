@@ -32,13 +32,13 @@ class BaseEmbeddings(ABC):
 class SentenceTransformerEmbeddings(BaseEmbeddings):
     """Local SentenceTransformer embedding model."""
 
-    def __init__(self, model_name: Optional[str] = None, device: Optional[str] = None):
+    def __init__(self, model_name: Optional[str] = None, device: Optional[str] = None, revision: Optional[str] = None):
         from sentence_transformers import SentenceTransformer
 
         self.model_name = model_name or settings.EMBEDDING_MODEL_NAME
         self.device = device or settings.EMBEDDING_DEVICE
         console.print(f"[cyan]Loading SentenceTransformer embedding model: {self.model_name} on {self.device}...[/cyan]")
-        self.model = SentenceTransformer(self.model_name, device=self.device)
+        self.model = SentenceTransformer(self.model_name, device=self.device, revision=revision)
         if hasattr(self.model, "get_embedding_dimension"):
             self._dimension = self.model.get_embedding_dimension()
         else:

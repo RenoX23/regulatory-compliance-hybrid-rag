@@ -13,3 +13,5 @@ Run 2026-12-04 against the dated RBI NBFC snapshot using the ten cases committed
 All 10 expected passages appeared among the first 20 hybrid candidates. Hybrid's top-three miss was the DLA reporting portal question, whose labeled evidence appeared in the reranked top three. The hit criterion requires the labeled phrase on the labeled physical PDF page. It does not verify an answer, legal applicability, relevance of other passages, or refusal. Results on this small authored set do not establish general accuracy; earlier checked sets include reranker regressions.
 
 Reproduce with `python -m eval.official_retrieval --source rbi-nbfc-credit-2026 --cases nbfc_fresh_cases.json --rerank`. Subsequent changes to models, dependencies, source files, or configuration may change results.
+
+Follow-up on 2026-12-04: the evaluation was rerun with embedding revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` and reranker revision `2cfc18c9415c912f9d8155881c133215df768a70`. It again yielded 8/10 dense, 9/10 hybrid, and 10/10 reranked. The runner now pins both revisions. These results do not change the scope and limitations above.
