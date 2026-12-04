@@ -80,6 +80,20 @@ class RegulatoryRAGPipeline:
             reranked_chunks = fused_candidates[:request.top_k]
         latencies["reranking_ms"] = (time.perf_counter() - t0) * 1000.0
 
+        if not request.enable_reranking:
+            latencies["generation_ms"] = 0.0
+            latencies["total_pipeline_ms"] = (time.perf_counter() - start_total) * 1000.0
+            return QueryResponse(
+                query=request.query,
+                answer=("RETRIEVAL_ONLY: Reranking is disabled. Inspect the retrieved passages; "
+                        "RRF scores are not calibrated evidence confidence, so no answer was generated."),
+                grounded=False,
+                confidence_score=0.0,
+                citations=[],
+                retrieved_chunks=reranked_chunks,
+                latency_breakdown_ms=latencies,
+            )
+
         # Check confidence threshold
         max_score = reranked_chunks[0].score if reranked_chunks else 0.0
         is_low_confidence = (
