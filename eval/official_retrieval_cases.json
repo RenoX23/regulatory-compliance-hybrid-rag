@@ -1,0 +1,7 @@
+[
+  {"id": "dlg-cap", "query": "What is the maximum default loss guarantee cover on a loan portfolio?", "page": 17, "evidence": "shall not exceed five per cent"},
+  {"id": "dlg-forms", "query": "What forms can a regulated entity accept for default loss guarantee?", "page": 17, "evidence": "Fixed Deposit maintained with a Scheduled Commercial Bank"},
+  {"id": "dlg-invocation", "query": "By when must the regulated entity invoke the default loss guarantee?", "page": 18, "evidence": "maximum overdue period of 120 days"},
+  {"id": "borrower-disclosure", "query": "What key fact statement must a lender provide to borrowers?", "page": 8, "evidence": "Key Fact Statement (KFS)"},
+  {"id": "digital-lending-definition", "query": "How do the directions define digital lending?", "page": 5, "evidence": "remote and automated lending process"}
+]
