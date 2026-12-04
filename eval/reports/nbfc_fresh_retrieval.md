@@ -15,3 +15,5 @@ All 10 expected passages appeared among the first 20 hybrid candidates. Hybrid's
 Reproduce with `python -m eval.official_retrieval --source rbi-nbfc-credit-2026 --cases nbfc_fresh_cases.json --rerank`. Subsequent changes to models, dependencies, source files, or configuration may change results.
 
 Follow-up on 2026-12-04: the evaluation was rerun with embedding revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` and reranker revision `2cfc18c9415c912f9d8155881c133215df768a70`. It again yielded 8/10 dense, 9/10 hybrid, and 10/10 reranked. The runner now pins both revisions. These results do not change the scope and limitations above.
+
+One separate local CPU timing sample with cached models and four OpenMP threads measured 14,130 ms for source extraction, embedding, index construction and model loading after Python imports; the first sample query then took 22 ms for hybrid retrieval and 8,590 ms to rerank 20 candidates. This is a single observation, not a latency distribution or hosting estimate. It used local models with no per-request model API fee; infrastructure costs are not measured.
