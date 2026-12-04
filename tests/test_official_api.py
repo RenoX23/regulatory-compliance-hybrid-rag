@@ -16,6 +16,7 @@ def test_source_search_exposes_provenance_without_claiming_legal_answer(monkeypa
     assert response.status_code == 200
     body = response.json()
     assert "verify applicability" in body["notice"]
+    assert body["evidence_sufficiency"] == "not_assessed"
     assert body["results"][0]["page_number"] == 4
     assert body["results"][0]["source_url"] == "https://example.org/doc.pdf"
     assert "answer" not in body

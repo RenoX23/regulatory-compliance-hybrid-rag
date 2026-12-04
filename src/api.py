@@ -76,6 +76,7 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None
     return {
         "notice": "Experimental passage retrieval from a dated NBFC source; verify applicability and amendments.",
+        "evidence_sufficiency": "not_assessed",
         "results": results,
     }
 
