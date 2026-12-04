@@ -37,3 +37,12 @@ def test_hit_requires_both_correct_page_and_passage() -> None:
     assert not passage_hit([{"page_number": 4, "text": "other text"}], case)
     assert not passage_hit([{"page_number": 5, "text": "required phrase"}], case)
     assert passage_hit([{"page_number": 4, "text": "Required phrase appears"}], case)
+
+
+def test_negative_probe_cases_are_distinct_from_positive_questions() -> None:
+    root = Path(__file__).resolve().parent.parent
+    negative = json.loads((root / "eval" / "nbfc_negative_cases.json").read_text(encoding="utf-8"))
+    positive = json.loads((root / "eval" / "nbfc_fresh_cases.json").read_text(encoding="utf-8"))
+    assert len(negative) == 10
+    assert len({item["id"] for item in negative}) == len(negative)
+    assert not {item["query"] for item in negative} & {item["query"] for item in positive}

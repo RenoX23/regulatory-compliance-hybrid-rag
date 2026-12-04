@@ -1,0 +1,12 @@
+[
+  {"id":"neg-pizza","query":"How do I bake a Neapolitan pizza at home?"},
+  {"id":"neg-weather","query":"What will the weather be in Bengaluru next week?"},
+  {"id":"neg-fifa","query":"How are FIFA penalty shootouts conducted?"},
+  {"id":"neg-tax","query":"What is the current personal income tax slab in France?"},
+  {"id":"neg-planet","query":"What is the orbital period of Jupiter?"},
+  {"id":"neg-cheque","query":"What is the cheque dishonour notice deadline under Section 138?"},
+  {"id":"neg-sebi","query":"What insider trading disclosure rules does SEBI impose?"},
+  {"id":"neg-us-bank","query":"What is the US Federal Reserve capital requirement for banks?"},
+  {"id":"neg-refund","query":"How can I obtain an airline ticket refund under EU law?"},
+  {"id":"neg-gst","query":"What GST rate applies to restaurant meals in India?"}
+]
