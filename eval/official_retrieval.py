@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from src.indexing.embeddings import SentenceTransformerEmbeddings
-from src.indexing.official_index import OfficialSnapshotIndex
+from src.indexing.official_index import OfficialSnapshotIndex, expand_regulatory_query
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
 
@@ -14,7 +14,7 @@ def passage_hit(results: list[dict], case: dict) -> bool:
     return any(c["page_number"] == case["page"] and case["evidence"].lower() in c["text"].lower() for c in results)
 
 
-def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json", rerank: bool = False) -> dict:
+def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json", rerank: bool = False, expand_rerank: bool = False) -> dict:
     """Compare dense and hybrid hit rate on the reviewed passage examples."""
     root = Path(__file__).resolve().parent.parent
     cases = json.loads((root / "eval" / cases_file).read_text(encoding="utf-8"))
@@ -34,7 +34,8 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
             reranked = []
             if model is not None:
                 candidates = index.search(case["query"], top_k=20, candidate_k=20)
-                scores = model.predict([[case["query"], c["text"]] for c in candidates], show_progress_bar=False)
+                rerank_query = expand_regulatory_query(case["query"]) if expand_rerank else case["query"]
+                scores = model.predict([[rerank_query, c["text"]] for c in candidates], show_progress_bar=False)
                 reranked = [c for _, c in sorted(zip(scores, candidates), key=lambda pair: float(pair[0]), reverse=True)[:3]]
             records.append({"id": case["id"], "dense_hit": passage_hit(dense, case), "hybrid_hit": passage_hit(hybrid, case),
                             "rerank_hit": passage_hit(reranked, case) if model is not None else None,
@@ -56,5 +57,8 @@ if __name__ == "__main__":
     parser.add_argument("--source", default="rbi-digital-lending-2025")
     parser.add_argument("--cases", default="official_retrieval_cases.json")
     parser.add_argument("--rerank", action="store_true", help="Evaluate the CPU cross-encoder on 20 candidates")
+    parser.add_argument("--expand-rerank", action="store_true", help="Also expand abbreviations in reranker queries")
     args = parser.parse_args()
-    print(json.dumps(run(args.source, args.cases, args.rerank), indent=2))
+    if args.expand_rerank and not args.rerank:
+        parser.error("--expand-rerank requires --rerank")
+    print(json.dumps(run(args.source, args.cases, args.rerank, args.expand_rerank), indent=2))
