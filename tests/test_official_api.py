@@ -17,9 +17,30 @@ def test_source_search_exposes_provenance_without_claiming_legal_answer(monkeypa
     body = response.json()
     assert "verify applicability" in body["notice"]
     assert body["evidence_sufficiency"] == "not_assessed"
+    assert body["retrieval_method"] == "hybrid"
     assert body["results"][0]["page_number"] == 4
     assert body["results"][0]["source_url"] == "https://example.org/doc.pdf"
     assert "answer" not in body
+
+
+def test_source_search_optional_reranking(monkeypatch):
+    class FakeIndex:
+        def search(self, query, top_k, candidate_k):
+            assert top_k == 20 and candidate_k == 20
+            return [{"text": "first", "page_number": 1}, {"text": "second", "page_number": 2}]
+
+    class FakeModel:
+        def predict(self, pairs, show_progress_bar):
+            return [0.1, 0.9]
+
+    monkeypatch.setattr(api, "get_official_index", lambda: FakeIndex())
+    monkeypatch.setattr(api, "get_official_reranker", lambda: FakeModel())
+    response = TestClient(api.app).post(
+        "/experimental/source-search", json={"query": "valid query", "top_k": 1, "rerank": True}
+    )
+    assert response.status_code == 200
+    assert response.json()["retrieval_method"] == "hybrid_reranked"
+    assert response.json()["results"][0]["page_number"] == 2
 
 
 def test_source_search_fails_without_leaking_internal_error(monkeypatch):

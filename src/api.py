@@ -40,6 +40,8 @@ app.add_middleware(
 _pipeline: Optional[RegulatoryRAGPipeline] = None
 _official_index = None
 _official_index_lock = Lock()
+_official_reranker = None
+_official_reranker_lock = Lock()
 
 
 class SourceSearchRequest(BaseModel):
@@ -47,6 +49,7 @@ class SourceSearchRequest(BaseModel):
 
     query: str = Field(min_length=3, max_length=1000)
     top_k: int = Field(default=3, ge=1, le=10)
+    rerank: bool = False
 
 
 def get_official_index():
@@ -55,13 +58,33 @@ def get_official_index():
     if _official_index is None:
         with _official_index_lock:
             if _official_index is None:
-                from src.indexing.embeddings import get_embedding_provider
+                from src.indexing.embeddings import (
+                    OFFICIAL_EMBEDDING_MODEL,
+                    OFFICIAL_EMBEDDING_REVISION,
+                    SentenceTransformerEmbeddings,
+                )
                 from src.indexing.official_index import OfficialSnapshotIndex
                 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
                 pages = extract_snapshot(settings.BASE_DIR / "corpus", "rbi-nbfc-credit-2026")
-                _official_index = OfficialSnapshotIndex(chunk_source_pages(pages), get_embedding_provider())
+                embeddings = SentenceTransformerEmbeddings(
+                    model_name=OFFICIAL_EMBEDDING_MODEL, device="cpu", revision=OFFICIAL_EMBEDDING_REVISION
+                )
+                _official_index = OfficialSnapshotIndex(chunk_source_pages(pages), embeddings)
     return _official_index
+
+
+def get_official_reranker():
+    """Load the pinned cross-encoder only when explicitly requested."""
+    global _official_reranker
+    if _official_reranker is None:
+        with _official_reranker_lock:
+            if _official_reranker is None:
+                from sentence_transformers import CrossEncoder
+                from src.retrieval.official_reranker import RERANKER_MODEL, RERANKER_REVISION
+
+                _official_reranker = CrossEncoder(RERANKER_MODEL, device="cpu", revision=RERANKER_REVISION)
+    return _official_reranker
 
 
 @app.post("/experimental/source-search", tags=["Experimental"])
@@ -70,13 +93,20 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
     if not request.query.strip():
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
     try:
-        results = get_official_index().search(request.query, top_k=request.top_k)
+        if request.rerank:
+            from src.retrieval.official_reranker import rerank_passages
+
+            candidates = get_official_index().search(request.query, top_k=20, candidate_k=20)
+            results = rerank_passages(request.query, candidates, get_official_reranker(), request.top_k)
+        else:
+            results = get_official_index().search(request.query, top_k=request.top_k)
     except Exception:
         logger.exception("Experimental source search failed")
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None
     return {
         "notice": "Experimental passage retrieval from a dated NBFC source; verify applicability and amendments.",
         "evidence_sufficiency": "not_assessed",
+        "retrieval_method": "hybrid_reranked" if request.rerank else "hybrid",
         "results": results,
     }
 
