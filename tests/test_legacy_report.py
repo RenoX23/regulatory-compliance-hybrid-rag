@@ -11,6 +11,6 @@ def test_legacy_report_labels_heuristics_and_avoids_pass_claim(tmp_path):
                "hybrid_rrf_no_rerank": baseline, "hybrid_rrf_plus_reranker": reranked,
                "improvements": {"context_precision_lift_percent": 7.8}}
     report = generate_markdown_report(summary, tmp_path / "report.md").read_text(encoding="utf-8")
-    assert "not standard MRR" in report
+    assert "generated-corpus relevance labels" in report
     assert "not establish claim entailment" in report
     assert "PASSED" not in report

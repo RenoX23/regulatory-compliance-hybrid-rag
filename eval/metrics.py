@@ -25,24 +25,23 @@ def compute_reciprocal_rank(
     if not retrieved_chunks or target_doc_id == "none":
         return 0.0
 
-    target_clean = target_doc_id.lower().replace("-", "")
-    sec_clean = target_section.lower().replace(" ", "")
-    clause_clean = target_clause.lower().replace(" ", "")
+    target_clean = target_doc_id.casefold()
+    sec_clean = re.sub(r"\s+", "", target_section.casefold())
+    clause_clean = re.sub(r"\s+", "", target_clause.casefold())
 
     for idx, c in enumerate(retrieved_chunks, start=1):
-        doc_clean = c.metadata.doc_id.lower().replace("-", "")
-        chunk_sec = c.metadata.section_number.lower().replace(" ", "")
-        chunk_clause = c.metadata.clause_number.lower().replace(" ", "")
-        chunk_content = c.content.lower()
+        doc_clean = c.metadata.doc_id.casefold()
+        chunk_sec = re.sub(r"\s+", "", c.metadata.section_number.casefold())
+        chunk_clause = re.sub(r"\s+", "", c.metadata.clause_number.casefold())
+        chunk_content = re.sub(r"\s+", "", c.content.casefold())
 
-        # Check document match
-        if target_clean in doc_clean or doc_clean in target_clean:
-            clause_match = clause_clean and (clause_clean in chunk_clause or clause_clean in chunk_content)
-            sec_match = sec_clean and (sec_clean in chunk_sec or sec_clean in chunk_content)
-            if clause_match or sec_match:
-                return 1.0 / idx
-            # If doc matches but wrong section/clause, penalize partial match
-            return 0.35 / idx
+        if doc_clean != target_clean:
+            continue
+        if sec_clean and sec_clean not in chunk_sec and sec_clean not in chunk_content:
+            continue
+        if clause_clean and clause_clean not in chunk_clause and clause_clean not in chunk_content:
+            continue
+        return 1.0 / idx
     return 0.0
 
 
@@ -55,10 +54,10 @@ def compute_hit_at_k(
     if target_doc_id == "none":
         return 1.0 if not retrieved_chunks else 0.0
 
-    target_clean = target_doc_id.lower().replace("-", "")
+    target_clean = target_doc_id.casefold()
     for c in retrieved_chunks[:k]:
-        doc_clean = c.metadata.doc_id.lower().replace("-", "")
-        if target_clean in doc_clean or doc_clean in target_clean:
+        doc_clean = c.metadata.doc_id.casefold()
+        if target_clean == doc_clean:
             return 1.0
     return 0.0
 

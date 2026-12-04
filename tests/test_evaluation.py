@@ -74,6 +74,19 @@ def test_metric_computations():
     assert refusal == 1.0
 
 
+def test_reciprocal_rank_skips_wrong_section_and_requires_exact_document():
+    meta = ChunkMetadata(chunk_id="wrong", doc_id="doc-1", regulator=Regulator.RBI, title="Example",
+                         circular_number="test", issue_date="2020-01-01", section_number="Section 1",
+                         clause_number="Clause 1", citation="example")
+    wrong = RetrievalResult(chunk_id="wrong", content="unrelated", metadata=meta, score=0.9,
+                            retrieval_type="dense", rank=1)
+    matching_meta = meta.model_copy(update={"chunk_id": "right", "section_number": "Section 2"})
+    right = wrong.model_copy(update={"chunk_id": "right", "metadata": matching_meta, "rank": 2})
+    assert compute_reciprocal_rank([wrong, right], "doc-1", target_section="Section 2") == 0.5
+    assert compute_reciprocal_rank([wrong], "doc-1", target_section="Section 2") == 0.0
+    assert compute_hit_at_k([wrong], "doc") == 0.0
+
+
 def test_evaluator_quick_run():
     """Verify that evaluator runs across sample QA queries without error."""
     evaluator = RegulatoryRAGEvaluator()

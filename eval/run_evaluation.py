@@ -27,7 +27,7 @@ def generate_markdown_report(summary: dict, report_path: Path) -> Path:
 This report evaluates the generated demonstration corpus. Its metrics are
 heuristics, not verified legal accuracy, Ragas faithfulness, or acceptance gates.
 The word-overlap score does not establish claim entailment; the reciprocal-rank
-implementation awards partial credit and is not standard MRR. Refusal accuracy
+score depends on the generated-corpus relevance labels. Refusal accuracy
 includes positive cases automatically scored as correct.
 
 - Queries evaluated: {total_q}
