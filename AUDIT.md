@@ -1,6 +1,6 @@
 # Pre-UI audit (in progress)
 
-Reviewed revision: `724a2da`. Review date: 2026-12-04.
+Reviewed revision: `0c2c826`. Review date: 2026-12-04.
 
 ## Source and retrieval: FAIL
 
@@ -11,13 +11,13 @@ Reviewed revision: `724a2da`. Review date: 2026-12-04.
 ## Reliability: INCOMPLETE
 
 - The legacy reranking-disabled path returns unscored passages, and provider selection honors configuration. Complete citation metadata matches do not establish claim support.
-- Local tests passed at a prior revision; rerun after subsequent changes. The live Gemini provider has not been tested. The current deployed Streamlit version still carries unsupported claims.
+- The full local suite passed at the reviewed revision: 51 tests, with two dependency deprecation warnings. The live Gemini provider has not been tested. The current deployed Streamlit version still carries unsupported claims.
 - The legacy generation path still uses generated PDF summaries, not official source text. Do not treat its outputs as current legal advice.
 
 ## Engineering: INCOMPLETE
 
 - The source-backed subset passes focused Ruff checks; a repository-wide run reported 268 findings. Mypy reported errors, including legacy Chroma/PyMuPDF typing and integration issues. These are not a clean quality gate.
 - A Python wheel was built with the official snapshots included. Docker image build was not run because the local Docker daemon was unavailable.
-- GitHub Actions was configured and started; its result was pending at review time. Verify the exact candidate revision before a PASS verdict.
+- GitHub Actions passed on revision `724a2da`; the run for `0c2c826` was still in progress at review time. Verify the exact candidate revision before a PASS verdict.
 
 UI design and final deployment are intentionally deferred for owner direction. This audit does not authorize either phase or claim that the backend is complete.
