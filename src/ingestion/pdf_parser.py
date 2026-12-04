@@ -53,7 +53,8 @@ class RegulatoryPDFParser:
 
         doc = fitz.open(str(pdf_path))
         pages: List[ParsedPage] = []
-        for idx, page in enumerate(doc):
+        for idx in range(doc.page_count):
+            page = doc.load_page(idx)
             text = page.get_text("text")
             pages.append(ParsedPage(page_number=idx + 1, text=text))
         doc.close()

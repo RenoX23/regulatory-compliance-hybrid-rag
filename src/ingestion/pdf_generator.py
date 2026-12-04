@@ -154,7 +154,8 @@ def generate_regulatory_pdf(doc_data: Dict[str, Any], output_path: Path) -> Path
 
     # Footer on all pages
     total_pages = len(doc)
-    for idx, p in enumerate(doc):
+    for idx in range(doc.page_count):
+        p = doc.load_page(idx)
         p.insert_text(
             (margin_x, 810),
             f"Official Regulatory Reference: {circular_num}",
