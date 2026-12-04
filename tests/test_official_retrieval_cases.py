@@ -10,6 +10,7 @@ from src.ingestion.official_snapshots import chunk_source_pages, extract_snapsho
 @pytest.mark.parametrize(("filename", "source_id"), [
     ("official_retrieval_cases.json", "rbi-digital-lending-2025"),
     ("nbfc_retrieval_cases.json", "rbi-nbfc-credit-2026"),
+    ("nbfc_holdout_cases.json", "rbi-nbfc-credit-2026"),
 ])
 def test_each_case_identifies_a_source_passage(filename: str, source_id: str) -> None:
     root = Path(__file__).resolve().parent.parent

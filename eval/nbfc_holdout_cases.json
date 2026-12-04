@@ -1,0 +1,7 @@
+[
+  {"id": "holdout-cooling", "query": "What is the minimum cooling off period for a digital loan?", "page": 18, "evidence": "not being less than one day"},
+  {"id": "holdout-dlg-provider", "query": "Who can provide default loss guarantee to an NBFC?", "page": 23, "evidence": "shall be incorporated as a company"},
+  {"id": "holdout-dlg-form", "query": "What types of default loss guarantee can an NBFC accept?", "page": 24, "evidence": "Bank Guarantee in favour of the NBFC"},
+  {"id": "holdout-privacy", "query": "When can an NBFC share a borrower's personal information with third parties?", "page": 20, "evidence": "Explicit consent of the borrower shall be taken before sharing personal information"},
+  {"id": "holdout-dlg-term", "query": "How long should a DLG agreement remain in force?", "page": 27, "evidence": "shall not be less than the longest tenor"}
+]

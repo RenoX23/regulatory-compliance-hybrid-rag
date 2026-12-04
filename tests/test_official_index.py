@@ -3,7 +3,7 @@
 import pytest
 
 from src.indexing.embeddings import BaseEmbeddings
-from src.indexing.official_index import OfficialSnapshotIndex
+from src.indexing.official_index import OfficialSnapshotIndex, expand_regulatory_query
 
 
 class TestEmbeddings(BaseEmbeddings):
@@ -47,3 +47,8 @@ def test_search_rejects_empty_query_and_duplicate_ids() -> None:
     with pytest.raises(ValueError, match="empty"):
         index.search("  ")
     index.close()
+
+
+def test_abbreviation_expansion_requires_complete_phrase() -> None:
+    assert expand_regulatory_query("Default Loss Guarantee cap").endswith(" DLG")
+    assert expand_regulatory_query("loss of guarantee").endswith("guarantee")

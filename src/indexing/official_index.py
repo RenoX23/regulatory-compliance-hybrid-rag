@@ -5,12 +5,20 @@ This prototype never opens or writes the legacy persistent indexes.
 
 from typing import Any
 from uuid import uuid4
+import re
 
 import chromadb
 from rank_bm25 import BM25Okapi
 
 from src.indexing.embeddings import BaseEmbeddings
 from src.indexing.sparse_index import RegulatoryTokenizer
+
+
+def expand_regulatory_query(query: str) -> str:
+    """Add the RBI abbreviation when a query spells out default loss guarantee."""
+    if re.search(r"\bdefault\s+loss\s+guarantee\b", query, re.IGNORECASE):
+        return query + " DLG"
+    return query
 
 
 class OfficialSnapshotIndex:
@@ -45,7 +53,7 @@ class OfficialSnapshotIndex:
         dense_ids = self.dense.query(
             query_embeddings=[self.embeddings.embed_query(query)], n_results=candidate_k
         )["ids"][0]
-        scores = self.sparse.get_scores(self.tokenizer.tokenize(query))
+        scores = self.sparse.get_scores(self.tokenizer.tokenize(expand_regulatory_query(query)))
         sparse_order = sorted(range(len(scores)), key=lambda index: scores[index], reverse=True)
         sparse_ids = [self.ids[i] for i in sparse_order[:candidate_k] if scores[i] > 0]
         fused: dict[str, float] = {}
