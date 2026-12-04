@@ -69,6 +69,16 @@ def test_citation_validator_hallucinated():
     assert "SEBI/FAKE/999" in ungrounded[0]
 
 
+def test_matching_circular_does_not_validate_wrong_page():
+    validator = CitationValidator()
+    chunk = create_sample_retrieval()
+    answer = "Claim [Citation: RBI - [RBI/2022-23/92] - Chapter II - (Clause 6(a)) - Page 99]"
+    matched, verified, invalid = validator.verify_citations(answer, [chunk])
+    assert not matched
+    assert not verified
+    assert len(invalid) == 1
+
+
 def test_deterministic_generator_fallback():
     """Verify fallback response when contexts are empty or score is below threshold."""
     gen = DeterministicComplianceGenerator()

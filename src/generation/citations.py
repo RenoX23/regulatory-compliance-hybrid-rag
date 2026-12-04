@@ -1,4 +1,4 @@
-"""Citation extractor and hallucination guardrail validator."""
+"""Match generated citation strings to retrieved context metadata."""
 
 import re
 from typing import List, Set, Tuple
@@ -9,9 +9,9 @@ class CitationValidator:
     """Validates citations in generated answers against provided context."""
 
     def __init__(self):
-        # Matches [Citation: ...] or standard citation strings
+        # Citations may contain one nested bracket around the circular number.
         self.citation_tag_regex = re.compile(
-            r"\[(?:Citation:\s*)?([^\]]+)\]",
+            r"\[(?:Citation:\s*)?((?:[^\[\]]|\[[^\[\]]*\])+)\]",
             re.IGNORECASE
         )
 
@@ -38,23 +38,18 @@ class CitationValidator:
         """
         extracted = self.extract_citations(answer)
         valid_citations: Set[str] = {c.metadata.citation.lower() for c in retrieved_contexts}
-        valid_circs: Set[str] = {c.metadata.circular_number.lower() for c in retrieved_contexts if c.metadata.circular_number}
 
         verified: List[str] = []
         ungrounded: List[str] = []
 
         for cite in extracted:
             cite_lower = cite.lower()
-            # Check direct match or substring circular match
-            is_valid = (
-                any(vc in cite_lower or cite_lower in vc for vc in valid_citations) or
-                any(circ in cite_lower for circ in valid_circs)
-            )
+            is_valid = cite_lower in valid_citations
             if is_valid:
                 verified.append(cite)
             else:
                 ungrounded.append(cite)
 
-        # Answer is grounded if it has at least one verified citation and no hallucinated circulars
+        # A citation match does not establish that the answer's claims are supported.
         is_grounded = len(verified) > 0 and len(ungrounded) == 0
         return is_grounded, verified, ungrounded
