@@ -30,14 +30,15 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
         for case in cases:
             dense_ids = index.dense.query(query_embeddings=[embedding.embed_query(case["query"])], n_results=3)["ids"][0]
             dense = [index.chunks[chunk_id] for chunk_id in dense_ids]
-            hybrid = index.search(case["query"], top_k=3)
+            candidates = index.search(case["query"], top_k=20, candidate_k=20)
+            hybrid = candidates[:3]
             reranked = []
             if model is not None:
-                candidates = index.search(case["query"], top_k=20, candidate_k=20)
                 rerank_query = expand_regulatory_query(case["query"]) if expand_rerank else case["query"]
                 scores = model.predict([[rerank_query, c["text"]] for c in candidates], show_progress_bar=False)
                 reranked = [c for _, c in sorted(zip(scores, candidates), key=lambda pair: float(pair[0]), reverse=True)[:3]]
             records.append({"id": case["id"], "dense_hit": passage_hit(dense, case), "hybrid_hit": passage_hit(hybrid, case),
+                            "candidate_hit": passage_hit(candidates, case),
                             "rerank_hit": passage_hit(reranked, case) if model is not None else None,
                             "dense_pages": [c["page_number"] for c in dense],
                             "hybrid_pages": [c["page_number"] for c in hybrid],
@@ -48,6 +49,7 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
             "source_status": chunks[0]["version_status"], "queries": len(records),
             "dense_hits_at_3": sum(r["dense_hit"] for r in records),
             "hybrid_hits_at_3": sum(r["hybrid_hit"] for r in records),
+            "candidate_hits_at_20": sum(r["candidate_hit"] for r in records),
             "rerank_hits_at_3": sum(r["rerank_hit"] for r in records) if model is not None else None,
             "cases": records}
 
