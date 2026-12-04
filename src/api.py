@@ -1,15 +1,20 @@
 """FastAPI production service for Regulatory Compliance Hybrid RAG."""
 
 import json
+import logging
 import time
+from threading import Lock
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 from src.config import settings
 from src.generation.pipeline import RegulatoryRAGPipeline
 from src.schemas import QueryRequest, QueryResponse, Regulator
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Regulatory Compliance Hybrid RAG API",
@@ -33,6 +38,46 @@ app.add_middleware(
 
 # Pipeline Singleton
 _pipeline: Optional[RegulatoryRAGPipeline] = None
+_official_index = None
+_official_index_lock = Lock()
+
+
+class SourceSearchRequest(BaseModel):
+    """Input for experimental, extractive source search."""
+
+    query: str = Field(min_length=3, max_length=1000)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
+def get_official_index():
+    """Lazily build a separate in-memory index for the dated NBFC snapshot."""
+    global _official_index
+    if _official_index is None:
+        with _official_index_lock:
+            if _official_index is None:
+                from src.indexing.embeddings import get_embedding_provider
+                from src.indexing.official_index import OfficialSnapshotIndex
+                from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
+
+                pages = extract_snapshot(settings.BASE_DIR / "corpus", "rbi-nbfc-credit-2026")
+                _official_index = OfficialSnapshotIndex(chunk_source_pages(pages), get_embedding_provider())
+    return _official_index
+
+
+@app.post("/experimental/source-search", tags=["Experimental"])
+def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
+    """Return source passages, not a legal answer or a claim of current applicability."""
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="Query string cannot be empty.")
+    try:
+        results = get_official_index().search(request.query, top_k=request.top_k)
+    except Exception:
+        logger.exception("Experimental source search failed")
+        raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None
+    return {
+        "notice": "Experimental passage retrieval from a dated NBFC source; verify applicability and amendments.",
+        "results": results,
+    }
 
 
 def get_pipeline() -> RegulatoryRAGPipeline:

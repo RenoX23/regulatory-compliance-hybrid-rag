@@ -8,7 +8,8 @@ IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian
 - The historical benchmark report uses heuristic measures, including word overlap labeled as faithfulness and a nonstandard reciprocal-rank calculation. Its pass labels and displayed metrics are not evidence of production accuracy or zero hallucinations.
 - Citation matching checks whether a citation string matches retrieved metadata. It does not check whether a claim is supported by the source.
 - With reranking disabled, the legacy API returns retrieved passages only; RRF scores are not calibrated answer confidence.
-- The official source snapshots and separate experimental retrieval index are not connected to the app. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
+- The official source snapshots and separate experimental retrieval index are not connected to Streamlit or the legacy answer pipeline. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
+- The API exposes `/experimental/source-search` for passage retrieval from the NBFC snapshot, but the small pilot has missed relevant passages. It returns no legal answer and is not a production service.
 
 ## Source-backed retrieval pilot
 
