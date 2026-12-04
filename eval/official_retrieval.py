@@ -14,11 +14,11 @@ def passage_hit(results: list[dict], case: dict) -> bool:
     return any(c["page_number"] == case["page"] and case["evidence"].lower() in c["text"].lower() for c in results)
 
 
-def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json", rerank: bool = False, expand_rerank: bool = False) -> dict:
+def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json", rerank: bool = False, expand_rerank: bool = False, chunk_size: int = 250, overlap: int = 30) -> dict:
     """Compare dense and hybrid hit rate on the reviewed passage examples."""
     root = Path(__file__).resolve().parent.parent
     cases = json.loads((root / "eval" / cases_file).read_text(encoding="utf-8"))
-    chunks = chunk_source_pages(extract_snapshot(root / "corpus", source_id))
+    chunks = chunk_source_pages(extract_snapshot(root / "corpus", source_id), chunk_size=chunk_size, overlap=overlap)
     embedding = SentenceTransformerEmbeddings()
     index = OfficialSnapshotIndex(chunks, embedding)
     model = None
@@ -46,6 +46,7 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
     finally:
         index.close()
     return {"model": embedding.model_name, "source": source_id,
+            "chunk_size": chunk_size, "overlap": overlap,
             "source_status": chunks[0]["version_status"], "queries": len(records),
             "dense_hits_at_3": sum(r["dense_hit"] for r in records),
             "hybrid_hits_at_3": sum(r["hybrid_hit"] for r in records),
@@ -60,7 +61,9 @@ if __name__ == "__main__":
     parser.add_argument("--cases", default="official_retrieval_cases.json")
     parser.add_argument("--rerank", action="store_true", help="Evaluate the CPU cross-encoder on 20 candidates")
     parser.add_argument("--expand-rerank", action="store_true", help="Also expand abbreviations in reranker queries")
+    parser.add_argument("--chunk-size", type=int, default=250)
+    parser.add_argument("--overlap", type=int, default=30)
     args = parser.parse_args()
     if args.expand_rerank and not args.rerank:
         parser.error("--expand-rerank requires --rerank")
-    print(json.dumps(run(args.source, args.cases, args.rerank, args.expand_rerank), indent=2))
+    print(json.dumps(run(args.source, args.cases, args.rerank, args.expand_rerank, args.chunk_size, args.overlap), indent=2))
