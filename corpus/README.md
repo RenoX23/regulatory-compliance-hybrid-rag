@@ -4,6 +4,6 @@ This directory contains source snapshots and provenance, separate from the gener
 
 The 2024 RBI FAQ is retained as a **historical reference**, not an authoritative statement of current requirements. It is not yet indexed by the application. Before using a document for answers, review its applicability, amendments and extracted passages against the official source.
 
-The 2025 digital lending directions snapshot is the original issued PDF, not a guarantee of the latest applicable text. It is also not indexed by the application.
+The 2025 digital lending directions snapshot is watermarked **Withdrawn** on all 24 pages. It is a historical snapshot, not current guidance, and is not indexed by the application.
 
 Run `python corpus/verify.py` to verify the snapshots against their recorded SHA-256 hashes.

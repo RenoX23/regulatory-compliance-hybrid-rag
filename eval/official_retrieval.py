@@ -29,7 +29,7 @@ def run() -> dict:
     finally:
         index.close()
     return {"model": embedding.model_name, "source": "rbi-digital-lending-2025",
-            "source_status": "version-review-required", "queries": len(records),
+            "source_status": chunks[0]["version_status"], "queries": len(records),
             "dense_hits_at_3": sum(r["dense_hit"] for r in records),
             "hybrid_hits_at_3": sum(r["hybrid_hit"] for r in records), "cases": records}
 

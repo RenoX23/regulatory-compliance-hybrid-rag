@@ -1,6 +1,6 @@
 # Official source retrieval pilot
 
-Run on 2026-12-04 using `python -m eval.official_retrieval` with `BAAI/bge-small-en-v1.5` on CPU. The source was the 24-page original RBI Digital Lending Directions, 2025 PDF recorded in `corpus/manifest.json` (SHA-256 `2dd838cf9bcb58f27bec0c0f5485cf1c764ad238454dea8c9041516375d2321b`). Its later applicability remains under review.
+Run on 2026-12-04 using `python -m eval.official_retrieval` with `BAAI/bge-small-en-v1.5` on CPU. The source was the 24-page original RBI Digital Lending Directions, 2025 PDF recorded in `corpus/manifest.json` (SHA-256 `2dd838cf9bcb58f27bec0c0f5485cf1c764ad238454dea8c9041516375d2321b`). Subsequent inspection found it watermarked **Withdrawn** on all pages, so this is a historical-document retrieval pilot, not an assessment of current regulations.
 
 Five manually selected questions in `eval/official_retrieval_cases.json` each identify a page and a short evidence phrase. A hit requires both in one of the first three retrieved chunks. Pages are physical PDF pages. Chunks are page-bounded, 250 words with 30-word overlap. Hybrid uses BM25 and dense ranks with RRF k=60; no reranker was evaluated.
 
