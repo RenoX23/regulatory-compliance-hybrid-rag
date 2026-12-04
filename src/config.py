@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     CHROMA_COLLECTION_NAME: str = "regulatory_compliance_rbi_sebi"
 
     # Generation Settings
-    DEFAULT_LLM_PROVIDER: str = "gemini"  # "gemini" or "groq"
+    DEFAULT_LLM_PROVIDER: str = "deterministic"  # "deterministic", "gemini", or "groq"
     GEMINI_MODEL: str = "gemini-1.5-flash"
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
 

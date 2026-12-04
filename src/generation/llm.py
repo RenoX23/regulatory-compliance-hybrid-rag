@@ -120,24 +120,15 @@ class DeterministicComplianceGenerator(BaseLLMGenerator):
 
 
 def get_llm_generator() -> BaseLLMGenerator:
-    """Factory selecting the best available LLM provider."""
-    # Try Gemini if key is present
-    if settings.GEMINI_API_KEY:
-        try:
-            return GeminiGenerator()
-        except Exception as e:
-            console.print(f"[yellow]Failed initializing GeminiGenerator ({e}), trying Groq...[/yellow]")
-
-    # Try Groq if key is present
-    if settings.GROQ_API_KEY:
-        try:
-            return GroqGenerator()
-        except Exception as e:
-            console.print(f"[yellow]Failed initializing GroqGenerator ({e}), using local deterministic synthesizer.[/yellow]")
-
-    # Fallback to deterministic local generator
-    console.print("[cyan]Using DeterministicComplianceGenerator (Local zero-cost / offline mode).[/cyan]")
-    return DeterministicComplianceGenerator()
+    """Create the explicitly configured provider; fail clearly on bad configuration."""
+    provider = settings.DEFAULT_LLM_PROVIDER.strip().lower()
+    if provider == "deterministic":
+        return DeterministicComplianceGenerator()
+    if provider == "gemini":
+        return GeminiGenerator()
+    if provider == "groq":
+        return GroqGenerator()
+    raise ValueError(f"Unsupported DEFAULT_LLM_PROVIDER: {provider!r}")
 
 
 # Compatibility aliases

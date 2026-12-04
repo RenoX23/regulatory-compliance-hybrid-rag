@@ -2,7 +2,9 @@
 
 from src.generation.citations import CitationValidator
 from src.generation.prompts import build_rag_prompt
-from src.generation.llm import DeterministicComplianceGenerator
+from src.generation.llm import DeterministicComplianceGenerator, get_llm_generator
+from src.config import settings
+import pytest
 from src.schemas import ChunkMetadata, Regulator, RetrievalResult
 
 
@@ -84,3 +86,12 @@ def test_deterministic_generator_fallback():
     gen = DeterministicComplianceGenerator()
     resp = gen.generate("Some out-of-domain question", [])
     assert "INSUFFICIENT_REGULATORY_EVIDENCE" in resp
+
+
+def test_provider_selection_respects_explicit_configuration(monkeypatch):
+    monkeypatch.setattr(settings, "DEFAULT_LLM_PROVIDER", "deterministic")
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "unused-key")
+    assert isinstance(get_llm_generator(), DeterministicComplianceGenerator)
+    monkeypatch.setattr(settings, "DEFAULT_LLM_PROVIDER", "unknown")
+    with pytest.raises(ValueError, match="Unsupported DEFAULT_LLM_PROVIDER"):
+        get_llm_generator()
