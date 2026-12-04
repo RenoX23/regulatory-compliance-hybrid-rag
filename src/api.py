@@ -1,4 +1,4 @@
-"""FastAPI production service for Regulatory Compliance Hybrid RAG."""
+"""FastAPI service for the regulatory retrieval prototype."""
 
 import json
 import logging
@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Regulatory Compliance Hybrid RAG API",
     description=(
-        "Enterprise-grade financial and regulatory compliance audit intelligence engine "
-        "covering RBI Master Directions, SEBI Circulars, and Statutory Directives."
+        "Experimental regulatory retrieval. The legacy query endpoint uses generated text; "
+        "the separate source-search endpoint uses a dated RBI NBFC snapshot."
     ),
     version="1.0.0",
     docs_url="/docs",
@@ -173,7 +173,7 @@ def query_regulatory_corpus(request: QueryRequest) -> QueryResponse:
 
     Accepts a user query, applies hybrid search (dense ChromaDB + sparse BM25),
     fuses candidate lists via Reciprocal Rank Fusion (RRF), computes cross-encoder
-    reranking scores, enforces citation guardrails, and returns a verified auditor response.
+    reranking scores and checks citation metadata. It does not verify legal claims.
     """
     if not request.query.strip():
         raise HTTPException(
