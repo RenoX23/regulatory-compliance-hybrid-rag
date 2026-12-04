@@ -10,8 +10,7 @@ Implements Information Retrieval and Ragas-style evaluation metrics:
 """
 
 import re
-from typing import Dict, List, Set, Tuple
-import numpy as np
+from typing import List
 from src.schemas import RetrievalResult
 
 

@@ -2,7 +2,6 @@
 
 from abc import ABC, abstractmethod
 from typing import List, Optional
-import numpy as np
 from rich.console import Console
 
 from src.config import settings

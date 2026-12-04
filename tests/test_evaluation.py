@@ -5,7 +5,6 @@ from eval.metrics import (
     compute_reciprocal_rank,
     compute_hit_at_k,
     compute_citation_precision,
-    compute_faithfulness_score,
     compute_refusal_accuracy
 )
 from eval.evaluator import RegulatoryRAGEvaluator

@@ -4,9 +4,7 @@ Evaluates Pure Vector Search, Hybrid RRF, and Hybrid RRF + Cross-Encoder Reranke
 against 105 benchmark QA pairs, computing quantitative metrics and performance deltas.
 """
 
-import json
 import time
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeRemainingColumn

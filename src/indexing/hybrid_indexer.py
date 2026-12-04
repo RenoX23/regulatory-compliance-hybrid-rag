@@ -7,7 +7,6 @@ to ensure synchronized indexing across both representations.
 from typing import Any, Dict, List, Optional
 from rich.console import Console
 
-from src.config import settings
 from src.ingestion.corpus_builder import CorpusBuilder
 from src.indexing.dense_index import ChromaDenseIndex
 from src.indexing.sparse_index import BM25Index

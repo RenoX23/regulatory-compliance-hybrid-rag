@@ -1,6 +1,5 @@
 """Unit tests for PDF parsing and section-aware chunking."""
 
-from pathlib import Path
 from src.ingestion.corpus_data import REGULATORY_DOCUMENTS
 from src.ingestion.pdf_generator import generate_regulatory_pdf
 from src.ingestion.pdf_parser import RegulatoryPDFParser

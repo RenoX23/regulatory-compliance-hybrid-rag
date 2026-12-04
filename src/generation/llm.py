@@ -1,6 +1,5 @@
 """LLM Generation Layer with Grounding & Citation Guardrails."""
 
-import os
 from abc import ABC, abstractmethod
 from typing import List, Optional
 from rich.console import Console

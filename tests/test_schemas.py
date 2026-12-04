@@ -2,7 +2,7 @@
 
 import pytest
 from pydantic import ValidationError
-from src.schemas import ChunkMetadata, DocumentChunk, Regulator, RetrievalResult
+from src.schemas import ChunkMetadata, Regulator, RetrievalResult
 
 
 def test_chunk_metadata_valid():

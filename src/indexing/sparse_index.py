@@ -7,12 +7,12 @@ circular reference numbers, and statutory sections without token loss.
 import pickle
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from rank_bm25 import BM25Okapi
 from rich.console import Console
 
 from src.config import settings
-from src.schemas import ChunkMetadata, DocumentChunk, RetrievalResult
+from src.schemas import DocumentChunk, RetrievalResult
 
 console = Console()
 

@@ -1,7 +1,7 @@
 """Full Hybrid RAG Pipeline for Regulatory Compliance & Audit Intelligence."""
 
 import time
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 from rich.console import Console
 
 from src.config import settings
@@ -10,7 +10,7 @@ from src.retrieval.rrf import reciprocal_rank_fusion
 from src.retrieval.reranker import CrossEncoderReranker
 from src.generation.llm import BaseLLMGenerator, get_llm_generator
 from src.generation.citations import CitationValidator
-from src.schemas import QueryRequest, QueryResponse, Regulator, RetrievalResult
+from src.schemas import QueryRequest, QueryResponse
 
 console = Console()
 

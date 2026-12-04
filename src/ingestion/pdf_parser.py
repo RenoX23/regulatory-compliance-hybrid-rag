@@ -6,10 +6,8 @@ and clause divisions with accurate page number tracking.
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 import pymupdf as fitz
-
-from src.schemas import Regulator
 
 
 class ParsedPage:

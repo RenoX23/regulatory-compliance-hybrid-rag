@@ -5,7 +5,7 @@ and sparse keyword search (BM25) using reciprocal rank scoring:
 Score(d) = sum(1 / (k + rank(d)))
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 from rich.console import Console
 
 from src.config import settings

@@ -8,7 +8,6 @@ from rich.panel import Panel
 from rich.table import Table
 
 from eval.evaluator import RegulatoryRAGEvaluator
-from eval.benchmark_data import ALL_BENCHMARK_QA
 
 console = Console()
 

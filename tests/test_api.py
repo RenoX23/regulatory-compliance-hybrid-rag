@@ -4,7 +4,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.api import app, get_pipeline
-from src.generation.pipeline import RegulatoryRAGPipeline
 from src.generation.llm import DeterministicComplianceGenerator
 
 
