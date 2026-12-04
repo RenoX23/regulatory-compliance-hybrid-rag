@@ -3,9 +3,9 @@
 This prototype never opens or writes the legacy persistent indexes.
 """
 
+import re
 from typing import Any
 from uuid import uuid4
-import re
 
 import chromadb
 from rank_bm25 import BM25Okapi

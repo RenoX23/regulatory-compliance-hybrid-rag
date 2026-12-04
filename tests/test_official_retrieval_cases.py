@@ -2,8 +2,10 @@
 
 import json
 from pathlib import Path
+
 import pytest
 
+from eval.official_retrieval import passage_hit
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
 
@@ -27,3 +29,10 @@ def test_withdrawn_snapshot_is_labeled_as_such() -> None:
     pages = extract_snapshot(root / "corpus", "rbi-digital-lending-2025")
     assert all(page["version_status"] == "withdrawn" for page in pages)
     assert all("Withdrawn" in page["text"] for page in pages)
+
+
+def test_hit_requires_both_correct_page_and_passage() -> None:
+    case = {"page": 4, "evidence": "required phrase"}
+    assert not passage_hit([{"page_number": 4, "text": "other text"}], case)
+    assert not passage_hit([{"page_number": 5, "text": "required phrase"}], case)
+    assert passage_hit([{"page_number": 4, "text": "Required phrase appears"}], case)

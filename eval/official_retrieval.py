@@ -1,12 +1,17 @@
 """Small exploratory retrieval check against the original RBI PDF snapshot."""
 
-import json
 import argparse
+import json
 from pathlib import Path
 
 from src.indexing.embeddings import SentenceTransformerEmbeddings
 from src.indexing.official_index import OfficialSnapshotIndex
 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
+
+
+def passage_hit(results: list[dict], case: dict) -> bool:
+    """Return whether a result contains the labeled evidence on the labeled page."""
+    return any(c["page_number"] == case["page"] and case["evidence"].lower() in c["text"].lower() for c in results)
 
 
 def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official_retrieval_cases.json", rerank: bool = False) -> dict:
@@ -31,10 +36,8 @@ def run(source_id: str = "rbi-digital-lending-2025", cases_file: str = "official
                 candidates = index.search(case["query"], top_k=20, candidate_k=20)
                 scores = model.predict([[case["query"], c["text"]] for c in candidates], show_progress_bar=False)
                 reranked = [c for _, c in sorted(zip(scores, candidates), key=lambda pair: float(pair[0]), reverse=True)[:3]]
-            def hit(results: list[dict]) -> bool:
-                return any(c["page_number"] == case["page"] and case["evidence"].lower() in c["text"].lower() for c in results)
-            records.append({"id": case["id"], "dense_hit": hit(dense), "hybrid_hit": hit(hybrid),
-                            "rerank_hit": hit(reranked) if model is not None else None,
+            records.append({"id": case["id"], "dense_hit": passage_hit(dense, case), "hybrid_hit": passage_hit(hybrid, case),
+                            "rerank_hit": passage_hit(reranked, case) if model is not None else None,
                             "dense_pages": [c["page_number"] for c in dense],
                             "hybrid_pages": [c["page_number"] for c in hybrid],
                             "rerank_pages": [c["page_number"] for c in reranked]})
