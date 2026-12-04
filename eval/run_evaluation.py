@@ -20,7 +20,6 @@ def generate_markdown_report(summary: dict, report_path: Path) -> Path:
     dense = summary["dense_baseline"]
     hybrid = summary["hybrid_rrf_no_rerank"]
     rerank = summary["hybrid_rrf_plus_reranker"]
-    lift = summary["improvements"]
     total_q = summary["total_queries_evaluated"]
 
     content = f"""# Legacy heuristic evaluation report
@@ -78,7 +77,7 @@ def main():
     table.add_column("System Architecture", style="cyan", width=34)
     table.add_column("Legacy rank score", style="magenta", width=24)
     table.add_column("Hit Rate @ 3", style="yellow", width=14)
-    table.add_column("Precision Lift vs Dense", style="green", width=24)
+    table.add_column("Rank score change vs dense", style="green", width=24)
 
     table.add_row(
         "1. Dense Vector Baseline",
@@ -90,25 +89,25 @@ def main():
         "2. Hybrid RRF (No Rerank)",
         f"{hybrid['context_precision_mrr']:.4f}",
         f"{hybrid['hit_rate_at_3'] * 100:.1f}%",
-        f"+{((hybrid['context_precision_mrr'] - dense['context_precision_mrr']) / max(0.001, dense['context_precision_mrr'])) * 100:.1f}%"
+        f"{((hybrid['context_precision_mrr'] - dense['context_precision_mrr']) / max(0.001, dense['context_precision_mrr'])) * 100:+.1f}%"
     )
     table.add_row(
         "3. Hybrid RRF + Cross-Encoder",
         f"{rerank['context_precision_mrr']:.4f}",
         f"{rerank['hit_rate_at_3'] * 100:.1f}%",
-        f"+{lift['context_precision_lift_percent']:.1f}%"
+        f"{lift['context_precision_lift_percent']:+.1f}%"
     )
     console.print(table)
 
     metrics_panel = (
         f"[bold green]Word overlap (not faithfulness):[/bold green] {rerank['faithfulness'] * 100:.1f}%\n"
-        f"[bold green]Context Precision Lift:[/bold green] +{lift['context_precision_lift_percent']:.1f}%\n"
-        f"[bold green]Citation Precision:[/bold green] {rerank['citation_precision'] * 100:.1f}%\n"
-        f"[bold green]Refusal Accuracy:[/bold green] {rerank['refusal_accuracy'] * 100:.1f}%\n"
+        f"[bold green]Legacy rank score change:[/bold green] {lift['context_precision_lift_percent']:+.1f}%\n"
+        f"[bold green]Citation token overlap:[/bold green] {rerank['citation_precision'] * 100:.1f}%\n"
+        f"[bold green]Mixed-category refusal score:[/bold green] {rerank['refusal_accuracy'] * 100:.1f}%\n"
         f"[bold cyan]Full Markdown Report saved to:[/bold cyan] {md_path}\n"
         f"[bold cyan]Full JSON Summary saved to:[/bold cyan] {json_path}"
     )
-    console.print(Panel(metrics_panel, title="Acceptance Gate Results", border_style="green"))
+    console.print(Panel(metrics_panel, title="Legacy heuristics, not acceptance gates", border_style="yellow"))
 
 
 if __name__ == "__main__":
