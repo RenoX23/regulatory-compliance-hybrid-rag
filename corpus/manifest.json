@@ -1,0 +1,16 @@
+[
+  {
+    "id": "rbi-dlg-faq-2024",
+    "title": "FAQs on Guidelines on Default Loss Guarantee in Digital Lending",
+    "issuer": "Reserve Bank of India",
+    "source_url": "https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/FAQONDEFAULTLOSSGUARANTEEINDIGITALLENDING.pdf",
+    "document_updated": "2024-11-05",
+    "downloaded": "2026-12-04",
+    "filename": "rbi-dlg-faq-2024.pdf",
+    "sha256": "155e66e70516224dad00198e386e66fa15d59cf2bc2c4302c43de317b28d7d23",
+    "pages": 4,
+    "status": "historical-reference",
+    "status_note": "Explains 2023 guidelines. RBI Digital Lending Directions, 2025 list those guidelines among repealed circulars; subsequent applicability must be reviewed separately.",
+    "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848"
+  }
+]

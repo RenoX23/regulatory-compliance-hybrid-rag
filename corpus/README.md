@@ -1,0 +1,5 @@
+# Official source snapshots
+
+This directory contains source snapshots and provenance, separate from the generated demonstration corpus currently used by the app. The manifest records the source, SHA-256 and version caveat. A matching hash confirms file identity, not the continuing validity or legal accuracy of its contents.
+
+The 2024 RBI FAQ is retained as a **historical reference**, not an authoritative statement of current requirements. It is not yet indexed by the application. Before using a document for answers, review its applicability, amendments and extracted passages against the official source.
