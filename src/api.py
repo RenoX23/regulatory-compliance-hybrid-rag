@@ -116,7 +116,11 @@ def get_official_index(source_id: str = "rbi-nbfc-credit-2026"):
                     _official_embeddings = SentenceTransformerEmbeddings(
                         model_name=OFFICIAL_EMBEDDING_MODEL, device="cpu", revision=OFFICIAL_EMBEDDING_REVISION
                     )
-                _official_indexes[source_id] = OfficialSnapshotIndex(chunk_source_pages(pages), _official_embeddings)
+                _official_indexes[source_id] = OfficialSnapshotIndex(
+                    chunk_source_pages(pages), _official_embeddings,
+                    cache_dir=settings.DATA_DIR / "official-cache",
+                    model_key=f"{OFFICIAL_EMBEDDING_MODEL}@{OFFICIAL_EMBEDDING_REVISION}",
+                )
     return _official_indexes[source_id]
 
 

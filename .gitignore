@@ -52,6 +52,7 @@ evidently_reports/
 data/*.csv
 data/*.parquet
 data/*.pdf
+data/official-cache/
 data/raw/*.pdf
 !data/sample_*
 !data/**/.gitkeep

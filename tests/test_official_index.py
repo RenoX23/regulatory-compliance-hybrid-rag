@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock
 
+import numpy as np
 import pytest
 
 from src.indexing import official_index
@@ -67,3 +68,48 @@ def test_failed_collection_population_is_cleaned_up(monkeypatch) -> None:
     with pytest.raises(RuntimeError, match="index failed"):
         OfficialSnapshotIndex([{"chunk_id": "a", "text": "regulatory document"}], TestEmbeddings())
     client.delete_collection.assert_called_once_with(name="broken")
+
+
+def test_embedding_cache_reuses_vectors_and_invalidates_on_content_or_model(tmp_path) -> None:
+    model = TestEmbeddings()
+    model.embed_documents = Mock(wraps=model.embed_documents)
+    chunks = [{"chunk_id": "a", "text": "default guarantee portfolio"}]
+    first = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision-1")
+    first.close()
+    second = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision-1")
+    second.close()
+    assert model.embed_documents.call_count == 1
+    changed = OfficialSnapshotIndex([{"chunk_id": "a", "text": "changed document"}], model, tmp_path, "model@revision-1")
+    changed.close()
+    updated_model = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision-2")
+    updated_model.close()
+    assert model.embed_documents.call_count == 3
+
+
+def test_embedding_cache_recovers_from_invalid_file(tmp_path) -> None:
+    model = TestEmbeddings()
+    model.embed_documents = Mock(wraps=model.embed_documents)
+    chunks = [{"chunk_id": "a", "text": "default guarantee portfolio"}]
+    first = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision")
+    first.close()
+    cache_file = next(tmp_path.glob("*.npy"))
+    cache_file.write_bytes(b"invalid cache")
+    second = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision")
+    second.close()
+    assert model.embed_documents.call_count == 2
+    assert np.load(cache_file, allow_pickle=False).shape == (1, 2)
+
+
+def test_combined_index_cache_is_reused_for_individual_sources(tmp_path) -> None:
+    model = TestEmbeddings()
+    model.embed_documents = Mock(wraps=model.embed_documents)
+    chunks = [
+        {"chunk_id": "a", "source_id": "one", "text": "default guarantee portfolio"},
+        {"chunk_id": "b", "source_id": "two", "text": "borrower complaint process"},
+    ]
+    combined = OfficialSnapshotIndex(chunks, model, tmp_path, "model@revision")
+    combined.close()
+    assert model.embed_documents.call_count == 2
+    individual = OfficialSnapshotIndex([chunks[1]], model, tmp_path, "model@revision")
+    individual.close()
+    assert model.embed_documents.call_count == 2

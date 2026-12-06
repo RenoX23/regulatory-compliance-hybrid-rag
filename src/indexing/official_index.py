@@ -3,7 +3,13 @@
 This prototype never opens or writes the legacy persistent indexes.
 """
 
+import hashlib
+import json
+import logging
+import os
 import re
+import tempfile
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -13,6 +19,42 @@ from rank_bm25 import BM25Okapi
 
 from src.indexing.embeddings import BaseEmbeddings
 from src.indexing.sparse_index import RegulatoryTokenizer
+
+logger = logging.getLogger(__name__)
+
+
+def cached_embeddings(texts: list[str], embeddings: BaseEmbeddings, cache_dir: Path, model_key: str) -> np.ndarray:
+    """Reuse vectors only when the ordered texts and embedding model match."""
+    payload = json.dumps({"model": model_key, "texts": texts}, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    path = cache_dir / f"{digest}.npy"
+    try:
+        vectors = np.load(path, allow_pickle=False)
+        if not isinstance(vectors, np.ndarray):
+            vectors.close()
+            raise ValueError("Embedding cache is not an array")
+        if vectors.shape == (len(texts), embeddings.dimension) and np.isfinite(vectors).all():
+            return np.asarray(vectors, dtype=np.float32)
+        logger.warning("Ignoring invalid official embedding cache %s", path.name)
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, EOFError, TypeError):
+        logger.warning("Ignoring unreadable official embedding cache %s", path.name)
+
+    vectors = np.asarray(embeddings.embed_documents(texts), dtype=np.float32)
+    if vectors.shape != (len(texts), embeddings.dimension) or not np.isfinite(vectors).all():
+        raise ValueError("Embedding output has an invalid shape or contains non-finite values")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=cache_dir, suffix=".npy", delete=False) as output:
+            temporary_path = Path(output.name)
+            np.save(output, vectors, allow_pickle=False)
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+    return vectors
 
 
 def expand_regulatory_query(query: str) -> str:
@@ -25,7 +67,8 @@ def expand_regulatory_query(query: str) -> str:
 class OfficialSnapshotIndex:
     """Build independent dense and sparse indexes for source-backed chunks."""
 
-    def __init__(self, chunks: list[dict[str, Any]], embeddings: BaseEmbeddings):
+    def __init__(self, chunks: list[dict[str, Any]], embeddings: BaseEmbeddings,
+                 cache_dir: Path | None = None, model_key: str | None = None):
         if not chunks:
             raise ValueError("Cannot index an empty source corpus")
         ids = [chunk["chunk_id"] for chunk in chunks]
@@ -40,7 +83,19 @@ class OfficialSnapshotIndex:
         if not any(tokens):
             raise ValueError("Source corpus contains no searchable tokens")
         self.sparse = BM25Okapi(tokens)
-        vectors = np.asarray(embeddings.embed_documents(texts), dtype=np.float32)
+        if cache_dir is not None and not model_key:
+            raise ValueError("A model key is required for cached embeddings")
+        if cache_dir is not None and model_key:
+            # Sharing per-document vectors makes both the combined and individual indexes fast.
+            groups: dict[str, list[int]] = {}
+            for index, chunk in enumerate(chunks):
+                groups.setdefault(str(chunk.get("source_id", "")), []).append(index)
+            vectors = np.empty((len(texts), embeddings.dimension), dtype=np.float32)
+            for positions in groups.values():
+                group_texts = [texts[index] for index in positions]
+                vectors[positions] = cached_embeddings(group_texts, embeddings, cache_dir, model_key)
+        else:
+            vectors = np.asarray(embeddings.embed_documents(texts), dtype=np.float32)
         self.client = chromadb.EphemeralClient()
         self.dense = self.client.create_collection(name=f"official_{uuid4().hex}", metadata={"hnsw:space": "cosine"})
         try:
