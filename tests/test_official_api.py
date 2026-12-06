@@ -11,7 +11,7 @@ def test_source_search_exposes_provenance_without_claiming_legal_answer(monkeypa
             return [{"source_id": "sample", "page_number": 4, "source_url": "https://example.org/doc.pdf",
                      "version_status": "dated-snapshot", "text": "A source passage"}]
 
-    monkeypatch.setattr(api, "get_official_index", lambda: FakeIndex())
+    monkeypatch.setattr(api, "get_official_index", lambda source_id: FakeIndex())
     response = TestClient(api.app).post("/experimental/source-search", json={"query": "sample query"})
     assert response.status_code == 200
     body = response.json()
@@ -35,7 +35,7 @@ def test_source_search_optional_reranking(monkeypatch):
         def predict(self, pairs, show_progress_bar):
             return [0.1, 0.9]
 
-    monkeypatch.setattr(api, "get_official_index", lambda: FakeIndex())
+    monkeypatch.setattr(api, "get_official_index", lambda source_id: FakeIndex())
     monkeypatch.setattr(api, "get_official_reranker", lambda: FakeModel())
     response = TestClient(api.app).post(
         "/experimental/source-search", json={"query": "valid query", "top_k": 1, "rerank": True}
@@ -45,8 +45,24 @@ def test_source_search_optional_reranking(monkeypatch):
     assert response.json()["results"][0]["page_number"] == 2
 
 
+def test_source_search_passes_explicit_source_and_rejects_unknown(monkeypatch):
+    selected = []
+    class FakeIndex:
+        def search(self, query, top_k):
+            return []
+    def get_index(source_id):
+        selected.append(source_id)
+        return FakeIndex()
+    monkeypatch.setattr(api, "get_official_index", get_index)
+    client = TestClient(api.app)
+    response = client.post("/experimental/source-search", json={"query": "valid query", "source_id": "rbi-commercial-bank-credit-2026"})
+    assert response.status_code == 200
+    assert selected == ["rbi-commercial-bank-credit-2026"]
+    assert client.post("/experimental/source-search", json={"query": "valid query", "source_id": "unknown"}).status_code == 422
+
+
 def test_source_search_fails_without_leaking_internal_error(monkeypatch):
-    def fail():
+    def fail(source_id):
         raise RuntimeError("internal secret path")
 
     monkeypatch.setattr(api, "get_official_index", fail)

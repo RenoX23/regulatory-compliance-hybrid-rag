@@ -8,6 +8,6 @@ The 2025 digital lending directions snapshot is watermarked **Withdrawn** on all
 
 The NBFC credit facilities directions are an RBI snapshot updated 15 July 2026. They apply to a specific regulated-entity category; later amendments and linked annexes still need review. This file is not indexed by the application.
 
-The commercial-bank credit facilities directions are an RBI snapshot updated 1 October 2026. They apply to commercial banks and have not yet been integrated into search; linked annexes and later changes require review.
+The commercial-bank credit facilities directions are an RBI snapshot updated 1 October 2026. They apply to commercial banks and are selectable in experimental API search; linked annexes and later changes require review.
 
 Run `python corpus/verify.py` to verify the snapshots against their recorded SHA-256 hashes.

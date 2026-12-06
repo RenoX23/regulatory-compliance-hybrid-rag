@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from threading import Lock
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,7 +38,8 @@ app.add_middleware(
 
 # Pipeline Singleton
 _pipeline: Optional[RegulatoryRAGPipeline] = None
-_official_index = None
+_official_indexes: dict[str, Any] = {}
+_official_embeddings = None
 _official_index_lock = Lock()
 _official_reranker = None
 _official_reranker_lock = Lock()
@@ -50,14 +51,15 @@ class SourceSearchRequest(BaseModel):
     query: str = Field(min_length=3, max_length=1000)
     top_k: int = Field(default=3, ge=1, le=10)
     rerank: bool = False
+    source_id: Literal["rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026"] = "rbi-nbfc-credit-2026"
 
 
-def get_official_index():
-    """Lazily build a separate in-memory index for the dated NBFC snapshot."""
-    global _official_index
-    if _official_index is None:
+def get_official_index(source_id: str = "rbi-nbfc-credit-2026"):
+    """Lazily build an isolated index for each explicitly selected source."""
+    global _official_embeddings
+    if source_id not in _official_indexes:
         with _official_index_lock:
-            if _official_index is None:
+            if source_id not in _official_indexes:
                 from src.indexing.embeddings import (
                     OFFICIAL_EMBEDDING_MODEL,
                     OFFICIAL_EMBEDDING_REVISION,
@@ -66,12 +68,13 @@ def get_official_index():
                 from src.indexing.official_index import OfficialSnapshotIndex
                 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
-                pages = extract_snapshot(settings.BASE_DIR / "corpus", "rbi-nbfc-credit-2026")
-                embeddings = SentenceTransformerEmbeddings(
-                    model_name=OFFICIAL_EMBEDDING_MODEL, device="cpu", revision=OFFICIAL_EMBEDDING_REVISION
-                )
-                _official_index = OfficialSnapshotIndex(chunk_source_pages(pages), embeddings)
-    return _official_index
+                pages = extract_snapshot(settings.BASE_DIR / "corpus", source_id)
+                if _official_embeddings is None:
+                    _official_embeddings = SentenceTransformerEmbeddings(
+                        model_name=OFFICIAL_EMBEDDING_MODEL, device="cpu", revision=OFFICIAL_EMBEDDING_REVISION
+                    )
+                _official_indexes[source_id] = OfficialSnapshotIndex(chunk_source_pages(pages), _official_embeddings)
+    return _official_indexes[source_id]
 
 
 def get_official_reranker():
@@ -96,10 +99,10 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
         if request.rerank:
             from src.retrieval.official_reranker import rerank_passages
 
-            candidates = get_official_index().search(request.query, top_k=20, candidate_k=20)
+            candidates = get_official_index(request.source_id).search(request.query, top_k=20, candidate_k=20)
             results = rerank_passages(request.query, candidates, get_official_reranker(), request.top_k)
         else:
-            results = get_official_index().search(request.query, top_k=request.top_k)
+            results = get_official_index(request.source_id).search(request.query, top_k=request.top_k)
         results = [
             {**result, "source_page_url": f"{result['source_url']}#page={result['page_number']}"}
             for result in results
@@ -108,7 +111,8 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
         logger.exception("Experimental source search failed")
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None
     return {
-        "notice": "Experimental passage retrieval from a dated NBFC source; verify applicability and amendments.",
+        "notice": "Experimental passage retrieval from a dated RBI source; verify applicability and amendments.",
+        "source_id": request.source_id,
         "evidence_sufficiency": "not_assessed",
         "retrieval_method": "hybrid_reranked" if request.rerank else "hybrid",
         "results": results,
