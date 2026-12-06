@@ -5,6 +5,15 @@ from fastapi.testclient import TestClient
 from src import api
 
 
+def test_source_catalog_lists_only_selectable_snapshots():
+    response = TestClient(api.app).get("/experimental/sources")
+    assert response.status_code == 200
+    sources = response.json()["sources"]
+    assert {source["id"] for source in sources} == set(api.get_args(api.SourceId))
+    assert all(source["source_url"].startswith("https://") and source["status_note"] for source in sources)
+    assert all("filename" not in source for source in sources)
+
+
 def test_source_search_exposes_provenance_without_claiming_legal_answer(monkeypatch):
     class FakeIndex:
         def search(self, query, top_k):
@@ -58,7 +67,25 @@ def test_source_search_passes_explicit_source_and_rejects_unknown(monkeypatch):
     response = client.post("/experimental/source-search", json={"query": "valid query", "source_id": "rbi-commercial-bank-credit-2026"})
     assert response.status_code == 200
     assert selected == ["rbi-commercial-bank-credit-2026"]
+    response = client.post("/experimental/source-search", json={"query": "valid query", "source_id": "sebi-surveillance-2026"})
+    assert response.status_code == 200
+    assert selected[-1] == "sebi-surveillance-2026"
     assert client.post("/experimental/source-search", json={"query": "valid query", "source_id": "unknown"}).status_code == 422
+
+
+def test_search_all_keeps_results_grouped_by_source(monkeypatch):
+    calls = []
+
+    def search(request):
+        calls.append(request.source_id)
+        assert request.top_k == 2
+        return {"source_id": request.source_id, "results": []}
+
+    monkeypatch.setattr(api, "search_official_sources", search)
+    response = TestClient(api.app).post("/experimental/source-search-all", json={"query": "valid query", "top_k": 2})
+    assert response.status_code == 200
+    assert calls == list(api.get_args(api.SourceId))
+    assert [group["source_id"] for group in response.json()["groups"]] == calls
 
 
 def test_source_search_fails_without_leaking_internal_error(monkeypatch):
@@ -110,3 +137,6 @@ def test_source_answer_requires_provider_and_maps_citation(monkeypatch):
     assert response.status_code == 200
     assert response.json()["citations"][0]["page"] == 4
     assert response.json()["support_verified"] is False
+    latency = response.json()["latency_ms"]
+    assert set(latency) == {"retrieval", "generation", "total"}
+    assert all(value >= 0 for value in latency.values())

@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from threading import Lock
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Dict, Literal, Optional, get_args
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -45,13 +45,38 @@ _official_reranker = None
 _official_reranker_lock = Lock()
 
 
-class SourceSearchRequest(BaseModel):
-    """Input for experimental, extractive source search."""
+SourceId = Literal["rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026", "sebi-surveillance-2026"]
+
+
+class SourceSearchOptions(BaseModel):
+    """Shared controls for experimental source search."""
 
     query: str = Field(min_length=3, max_length=1000)
     top_k: int = Field(default=3, ge=1, le=10)
     rerank: bool = False
-    source_id: Literal["rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026"] = "rbi-nbfc-credit-2026"
+
+
+class SourceSearchRequest(SourceSearchOptions):
+    """Search one explicitly selected snapshot."""
+
+    source_id: SourceId = "rbi-nbfc-credit-2026"
+
+
+@app.get("/experimental/sources", tags=["Experimental"])
+def list_official_sources() -> Dict[str, Any]:
+    """List selectable source snapshots and their provenance."""
+    try:
+        manifest = json.loads((settings.BASE_DIR / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+        allowed = set(get_args(SourceId))
+        fields = ("id", "title", "issuer", "source_url", "document_updated", "pages", "status", "status_note")
+        sources = [{field: entry[field] for field in fields if field in entry}
+                   for entry in manifest if entry.get("id") in allowed]
+        if {source["id"] for source in sources} != allowed or len(sources) != len(allowed):
+            raise ValueError("Source manifest does not match selectable sources")
+    except (OSError, ValueError, TypeError, KeyError):
+        logger.exception("Source manifest unavailable or invalid")
+        raise HTTPException(status_code=503, detail="Source catalog is temporarily unavailable.") from None
+    return {"sources": sources}
 
 
 def get_official_index(source_id: str = "rbi-nbfc-credit-2026"):
@@ -119,6 +144,19 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
     }
 
 
+@app.post("/experimental/source-search-all", tags=["Experimental"])
+def search_all_official_sources(request: SourceSearchOptions) -> Dict[str, Any]:
+    """Search each snapshot separately without comparing uncalibrated scores."""
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="Query string cannot be empty.")
+    groups = []
+    for source_id in get_args(SourceId):
+        source_request = SourceSearchRequest(**request.model_dump(), source_id=source_id)
+        groups.append(search_official_sources(source_request))
+    return {"notice": "Results are grouped by dated source; they are not ranked across sources.",
+            "groups": groups}
+
+
 @app.post("/experimental/source-answer", tags=["Experimental"])
 def answer_from_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
     """Generate a source-referenced answer; citation matches do not verify claims."""
@@ -128,13 +166,19 @@ def answer_from_official_sources(request: SourceSearchRequest) -> Dict[str, Any]
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
     if not settings.GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="Source answer provider is not configured.")
+    started = time.perf_counter()
     search_result = search_official_sources(request)
+    retrieved = time.perf_counter()
     try:
         response = generate_source_answer(request.query, search_result["results"], groq_source_generator)
     except Exception:
         logger.exception("Source answer generation failed")
         raise HTTPException(status_code=503, detail="Source answer generation is temporarily unavailable.") from None
+    finished = time.perf_counter()
     return {**response, "retrieved_passages": search_result["results"],
+            "latency_ms": {"retrieval": round((retrieved - started) * 1000, 2),
+                           "generation": round((finished - retrieved) * 1000, 2),
+                           "total": round((finished - started) * 1000, 2)},
             "notice": "Experimental answer from dated sources; citation matches do not verify claims."}
 
 
