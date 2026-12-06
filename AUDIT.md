@@ -37,3 +37,15 @@ Reviewed revision: `b9a6f29`, 2026-12-06. The experimental source-answer endpoin
 - A subsequent bank-source answer pilot (`eval/reports/bank_answer_pilot.md`) found a citation-supported answer that confused bank lending restrictions with NBFC restrictions. Four other adversarial prompts returned insufficient evidence. The current checks did not catch the incorrect claim, so generated answers require human review.
 
 Verdict: **INCOMPLETE for a portfolio-grade release**. The experimental answer path is available for frontend integration, but source breadth, independent answer-support and refusal evaluation, final interface, and deployment remain open. Do not present it as a verified legal-answer system.
+
+## Pre-interface follow-up: 2026-12-06
+
+Candidate code revision: `0c529e4`, with evaluation and documentation through `4513027`. The source catalog now exposes three selectable RBI and SEBI snapshots, and grouped search was exercised locally with the real embedding model: HTTP 200 and one result per source. The SEBI retrieval pilot found the labeled passage at top three in 2/4 dense, 4/4 hybrid and 3/4 reranked cases. These contributor-authored cases are too small to generalize.
+
+The SEBI answer pilot found a misleading statement about the timing of a trading restriction despite a matching citation. The previously observed bank/NBFC obligation error also recurred after a targeted prompt change; an extra model-based support check labeled the original error supported. Both candidate mitigations were discarded. See `eval/reports/sebi_answer_pilot.md` and `eval/reports/answer_mitigation_check.md`.
+
+The new experimental excerpt endpoint checks whether selected text appears in a retrieved passage, but does not verify relevance, completeness, or applicability. A four-case replay returned two matched selections and rejected two; an earlier attempt selected an incomplete fragment. See `eval/reports/source_excerpt_pilot.md`. The existing generated-answer endpoint remains experimental and must not be shown as verified legal guidance.
+
+Full local verification at this candidate: 87 tests passed with two dependency deprecation warnings; Ruff and mypy passed; a wheel build succeeded with a setuptools metadata deprecation warning. Docker build remains unverified because the daemon was unavailable. GitHub Actions must be checked at the pushed candidate. An attempt to retrieve an official India Code snapshot did not complete; source-backed statutory coverage remains absent. The legacy UI still uses synthetic documents and misleading claims. The precise interface parity gaps are in `docs/feature-parity.md`.
+
+Verdict: **INCOMPLETE**. Source-backed SEBI coverage and a safer excerpt option are available, but the observed generated-answer failures remain unresolved, independent claim-support evaluation is missing, and the UI and deployment are still outstanding. The excerpt option is not a substitute for a verified legal answer or professional review.
