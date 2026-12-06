@@ -23,6 +23,12 @@ def test_paraphrase_or_unknown_citation_is_suppressed():
         assert select_source_excerpts("Question?", [SOURCE], lambda *_: output)["status"] == "invalid_excerpts"
 
 
+def test_case_difference_returns_original_source_text():
+    output = json.dumps({"selections": [{"id": "S1", "quote": SOURCE["text"].upper()}]})
+    result = select_source_excerpts("Question?", [SOURCE], lambda *_: output)
+    assert result["excerpts"][0]["text"] == SOURCE["text"]
+
+
 def test_empty_malformed_and_unsupported_selections_fail_closed():
     assert select_source_excerpts("Question?", [], lambda *_: "unused")["status"] == "insufficient_evidence"
     for output in ("not json", '{"selections": []}', '{"selections": [null]}'):

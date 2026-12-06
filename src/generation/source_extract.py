@@ -42,9 +42,11 @@ def select_source_excerpts(query: str, passages: list[dict[str, Any]],
             if index >= len(passages):
                 raise ValueError("Unknown source")
             passage = passages[index]
-            if normalized not in " ".join(passage["text"].split()):
+            source_text = " ".join(passage["text"].split())
+            source_match = re.search(re.escape(normalized), source_text, re.IGNORECASE)
+            if source_match is None:
                 raise ValueError("Excerpt does not match source")
-            excerpts.append({"id": source_id, "text": normalized, "title": passage.get("title", ""),
+            excerpts.append({"id": source_id, "text": source_match.group(), "title": passage.get("title", ""),
                              "source_url": passage["source_url"], "page": passage["page_number"],
                              "version_status": passage["version_status"]})
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
