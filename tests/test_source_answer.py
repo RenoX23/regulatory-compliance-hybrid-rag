@@ -26,3 +26,19 @@ def test_fullwidth_citations_and_explained_refusal():
     assert generate_source_answer("Question?", [source], lambda system, prompt: "Finding 【S2】")["status"] == "invalid_citations"
     refusal = generate_source_answer("Question?", [source], lambda system, prompt: "INSUFFICIENT_EVIDENCE\nNo relevant passage.")
     assert refusal["answer"] == "INSUFFICIENT_EVIDENCE"
+
+
+def test_unverified_named_directions_are_suppressed():
+    source = {"text": "A reference to other directions", "page_number": 4,
+              "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    output = "According to the Other Regulatory Directions, the rule applies. [S1]"
+    result = generate_source_answer("Question?", [source], lambda system, prompt: output)
+    assert result["status"] == "invalid_attribution"
+    assert result["citations"] == []
+
+
+def test_matching_named_source_is_not_suppressed():
+    source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf",
+              "version_status": "dated", "title": "Reserve Bank of India (NBFC - Credit Facilities) Directions, 2025"}
+    output = "According to the Reserve Bank of India (NBFC – Credit Facilities) Directions, a rule applies. [S1]"
+    assert generate_source_answer("Question?", [source], lambda system, prompt: output)["status"] == "answer"

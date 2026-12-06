@@ -1,6 +1,7 @@
 """Source-backed generation with explicit citation-reference validation."""
 
 import re
+import unicodedata
 from collections.abc import Callable
 from typing import Any
 
@@ -20,6 +21,12 @@ def generate_source_answer(query: str, passages: list[dict[str, Any]], generate:
     if (not answer or not references or len(source_tags) != len(references)
             or any(int(ref) < 1 or int(ref) > len(passages) for ref in references)):
         return {"status": "invalid_citations", "answer": "Unable to provide an answer with valid source references.", "citations": []}
+    attributions = re.findall(r"\b(?:according to|stated in|specified in)\b[^\n]{0,200}?\bdirections\b", answer, re.IGNORECASE)
+    def normalized(value: str) -> str:
+        return "".join(character for character in unicodedata.normalize("NFKC", value).casefold() if character.isalnum())
+    titles = [normalized(re.sub(r"\s*,?\s*\d{4}\s*$", "", str(passages[int(ref) - 1].get("title", "")))) for ref in references]
+    if any(not any(title and title in normalized(attribution) for title in titles) for attribution in attributions):
+        return {"status": "invalid_attribution", "answer": "Unable to verify the answer's document attribution.", "citations": []}
     citations = []
     for ref in dict.fromkeys(references):
         passage = passages[int(ref) - 1]
