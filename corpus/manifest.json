@@ -41,5 +41,20 @@
     "status": "dated-snapshot",
     "status_note": "NBFC-specific directions updated July 15, 2026; later changes and linked annexes require review. Not a guarantee of current law.",
     "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12957"
+  },
+  {
+    "id": "rbi-commercial-bank-credit-2026",
+    "title": "Reserve Bank of India (Commercial Banks – Credit Facilities) Directions, 2025",
+    "issuer": "Reserve Bank of India",
+    "source_url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/154MD.PDF",
+    "document_issued": "2025-11-28",
+    "document_updated": "2026-10-01",
+    "downloaded": "2026-12-06",
+    "filename": "rbi-commercial-bank-credit-2026.pdf",
+    "sha256": "7af28442c871e05e7d144c5708fd6ccd2b736554b4705e8a50b47c5a645d4f45",
+    "pages": 153,
+    "status": "dated-snapshot",
+    "status_note": "Commercial-bank directions updated October 1, 2026; later changes and linked annexes require review. Not a guarantee of current law.",
+    "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156"
   }
 ]
