@@ -115,6 +115,25 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
     }
 
 
+@app.post("/experimental/source-answer", tags=["Experimental"])
+def answer_from_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
+    """Generate a source-referenced answer; citation matches do not verify claims."""
+    from src.generation.source_answer import generate_source_answer, groq_source_generator
+
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="Query string cannot be empty.")
+    if not settings.GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="Source answer provider is not configured.")
+    search_result = search_official_sources(request)
+    try:
+        response = generate_source_answer(request.query, search_result["results"], groq_source_generator)
+    except Exception:
+        logger.exception("Source answer generation failed")
+        raise HTTPException(status_code=503, detail="Source answer generation is temporarily unavailable.") from None
+    return {**response, "retrieved_passages": search_result["results"],
+            "notice": "Experimental answer from dated sources; citation matches do not verify claims."}
+
+
 def get_pipeline() -> RegulatoryRAGPipeline:
     """Retrieve or initialize the singleton RAG pipeline."""
     global _pipeline

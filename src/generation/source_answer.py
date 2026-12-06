@@ -1,0 +1,45 @@
+"""Source-backed generation with explicit citation-reference validation."""
+
+import re
+from collections.abc import Callable
+from typing import Any
+
+from src.generation.source_prompt import SOURCE_SYSTEM_PROMPT, build_source_prompt
+
+
+def generate_source_answer(query: str, passages: list[dict[str, Any]], generate: Callable[[str, str], str]) -> dict[str, Any]:
+    """Generate an answer, refusing outputs without valid source references."""
+    if not passages:
+        return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
+    answer = generate(SOURCE_SYSTEM_PROMPT, build_source_prompt(query, passages)).strip()
+    if answer == "INSUFFICIENT_EVIDENCE":
+        return {"status": "insufficient_evidence", "answer": answer, "citations": []}
+    references = re.findall(r"\[S(\d+)\]", answer)
+    source_tags = re.findall(r"\[S[^\]]*\]", answer, flags=re.IGNORECASE)
+    if (not answer or not references or len(source_tags) != len(references)
+            or any(int(ref) < 1 or int(ref) > len(passages) for ref in references)):
+        return {"status": "invalid_citations", "answer": "Unable to provide an answer with valid source references.", "citations": []}
+    citations = []
+    for ref in dict.fromkeys(references):
+        passage = passages[int(ref) - 1]
+        citations.append({"id": f"S{ref}", "source_url": passage["source_url"], "page": passage["page_number"],
+                          "version_status": passage["version_status"]})
+    return {"status": "answer", "answer": answer, "citations": citations,
+            "support_verified": False}
+
+
+def groq_source_generator(system: str, prompt: str) -> str:
+    """Generate with the configured Groq model and bounded request timeout."""
+    from groq import Groq
+
+    from src.config import settings
+
+    if not settings.GROQ_API_KEY:
+        raise ValueError("GROQ_API_KEY is not configured")
+    client = Groq(api_key=settings.GROQ_API_KEY, timeout=settings.OUTBOUND_TIMEOUT_SECONDS)
+    response = client.chat.completions.create(
+        model=settings.GROQ_MODEL,
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+        temperature=0.0, max_tokens=1024,
+    )
+    return response.choices[0].message.content or ""

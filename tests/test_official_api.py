@@ -78,3 +78,19 @@ def test_health_rejects_empty_indexes(monkeypatch):
     response = TestClient(api.app).get("/health")
     assert response.status_code == 503
     assert response.json()["detail"] == "Search indexes are not ready."
+
+
+def test_source_answer_requires_provider_and_maps_citation(monkeypatch):
+    from src.generation import source_answer
+
+    client = TestClient(api.app)
+    monkeypatch.setattr(api.settings, "GROQ_API_KEY", None)
+    assert client.post("/experimental/source-answer", json={"query": "valid query"}).status_code == 503
+    monkeypatch.setattr(api.settings, "GROQ_API_KEY", "test-key")
+    source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    monkeypatch.setattr(api, "search_official_sources", lambda request: {"results": [source]})
+    monkeypatch.setattr(source_answer, "groq_source_generator", lambda system, prompt: "A finding [S1]")
+    response = client.post("/experimental/source-answer", json={"query": "valid query"})
+    assert response.status_code == 200
+    assert response.json()["citations"][0]["page"] == 4
+    assert response.json()["support_verified"] is False
