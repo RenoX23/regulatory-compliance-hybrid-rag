@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f8">
+  <meta name="theme-color" content="#f5f4ed">
   <title>IndicCompliance | Regulatory research</title>
   <script>
     let savedTheme = null;
@@ -60,12 +60,12 @@
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
     </header>
     <section id="research" class="view active" aria-labelledby="research-title">
-      <h1 id="research-title">Compliance audit</h1>
-      <p class="lead">Search regulatory provisions and inspect the passages behind each answer.</p>
+      <h1 id="research-title">Find the rule. <em>Follow the source.</em></h1>
+      <p class="lead">Explore financial regulations with AI-assisted answers and the passages behind them.</p>
       <form id="query-form">
         <label for="question" class="sr-only">Regulatory question</label>
         <input id="question" placeholder="Ask a question or enter a provision reference" required minlength="3" maxlength="1000">
-        <button id="submit" class="primary-button" type="submit">Run query</button>
+        <button id="submit" class="primary-button" type="submit">Research question</button>
       </form>
       <div id="loading" role="status" class="notice" hidden>Searching the selected collection…</div>
       <p id="error" role="alert" class="notice error" hidden></p>

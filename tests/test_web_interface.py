@@ -9,7 +9,7 @@ def test_research_interface_and_assets_are_served():
     client = TestClient(app)
     response = client.get("/")
     assert response.status_code == 200
-    assert "Compliance audit" in response.text
+    assert 'id="research-title"' in response.text
     for view in ("research", "sources", "evaluation", "architecture"):
         assert f'data-view="{view}"' in response.text
     assert 'id="query-form"' in response.text

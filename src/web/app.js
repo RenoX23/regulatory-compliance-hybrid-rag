@@ -9,7 +9,7 @@ function updateThemeToggle() {
   themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
   themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
   themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#101822' : '#f5f6f8');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#151d1a' : '#f5f4ed');
 }
 themeToggle.addEventListener('click', () => {
   const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

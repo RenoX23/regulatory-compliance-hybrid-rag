@@ -1,14 +1,18 @@
 ﻿html[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #101822;
-  --surface: #182433;
-  --ink: #edf3fa;
-  --muted: #b9c7d8;
-  --line: #384b60;
-  --accent: #90ddcc;
-  --accent-ink: #10272a;
-  --soft: #233b45;
-  --sidebar: #0c1625;
-  --sidebar-line: #354a63;
+  --canvas: #151d1a;
+  --surface: #202c25;
+  --ink: #e4eee3;
+  --muted: #b6c7b4;
+  --line: #435847;
+  --accent: #b7d2aa;
+  --accent-ink: #172b1e;
+  --soft: #344b39;
+  --sidebar: #19251e;
+  --sidebar-line: #435847;
+  --evidence: #1b2921;
+  --sidebar-text: #dfecdc;
+  --sidebar-active: #304437;
+  --sidebar-outline: #8eaa8a;
   --danger: #ffb8bf;
 }
