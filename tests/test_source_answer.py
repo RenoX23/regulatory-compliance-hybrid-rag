@@ -37,6 +37,17 @@ def test_unverified_named_directions_are_suppressed():
     assert result["citations"] == []
 
 
+def test_invalid_attribution_is_retried_once():
+    source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    calls = []
+    def generate(system, prompt):
+        calls.append(system)
+        return "According to Other Directions, a rule applies. [S1]" if len(calls) == 1 else "A rule applies. [S1]"
+    result = generate_source_answer("Question?", [source], generate)
+    assert result["status"] == "answer"
+    assert len(calls) == 2
+
+
 def test_matching_named_source_is_not_suppressed():
     source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf",
               "version_status": "dated", "title": "Reserve Bank of India (NBFC - Credit Facilities) Directions, 2025"}

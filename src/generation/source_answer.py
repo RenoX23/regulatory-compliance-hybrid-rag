@@ -12,7 +12,17 @@ def generate_source_answer(query: str, passages: list[dict[str, Any]], generate:
     """Generate an answer, refusing outputs without valid source references."""
     if not passages:
         return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
-    answer = generate(SOURCE_SYSTEM_PROMPT, build_source_prompt(query, passages)).strip()
+    prompt = build_source_prompt(query, passages)
+    result = validate_source_answer(generate(SOURCE_SYSTEM_PROMPT, prompt), passages)
+    if result["status"] == "invalid_attribution":
+        retry_system = SOURCE_SYSTEM_PROMPT + "\nDo not name any directions, laws, or documents in the answer."
+        result = validate_source_answer(generate(retry_system, prompt), passages)
+    return result
+
+
+def validate_source_answer(answer: str, passages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check citation IDs and selected attribution patterns, without verifying claims."""
+    answer = answer.strip()
     if re.match(r"^INSUFFICIENT_EVIDENCE(?:\s|$|[.:])", answer):
         return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
     answer = re.sub(r"【(S\d+)】", r"[\1]", answer)
