@@ -12,6 +12,7 @@ IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian
 - The API exposes `/experimental/source-search` for passage retrieval from the NBFC snapshot, but the small pilot has missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
 - Retrieved passages include the original document URL and a page link. Automated legal-answer generation and score-based refusal are excluded: the score probe found overlap between answerable and out-of-scope questions.
 - Source search optionally accepts `"rerank": true`; CPU reranking is much slower, and neither ranking method verifies a claim.
+- `/experimental/source-answer` can generate source-referenced answers with a configured Groq key. Citation identifiers are checked against retrieved passages; answer support, refusal quality, and live provider behavior are not yet evaluated.
 
 ## Source-backed retrieval pilot
 
@@ -41,6 +42,8 @@ python -m eval.official_retrieval
 For tests, install development dependencies with `pip install -e ".[dev]"`, then run `python -m pytest tests/ -v`. The FastAPI service can be started with `uvicorn src.api:app --port 8000`.
 
 The deterministic generator is the default. Cloud providers require explicit configuration and credentials; `OUTBOUND_TIMEOUT_SECONDS` sets their request timeout (30 seconds by default).
+
+To evaluate the experimental official-source answer path, configure `GROQ_API_KEY` in your shell or an ignored `.env` file, then run `python -m eval.source_answer_run --output eval/local-answer-run.json`. The runner makes live model requests, may incur provider charges, and requires manual review of claim support. Never commit credentials or evaluation outputs containing private questions.
 
 ## Project layout
 

@@ -45,6 +45,7 @@ mlartifacts/
 
 # Monitoring & Logs
 *.log
+eval/local-answer-run*.json
 evidently_reports/
 
 # Data Files (Keep samples only)
