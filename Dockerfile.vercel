@@ -31,11 +31,16 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY --chown=user:user . .
 
 # Ensure data directories exist and are owned by user
-RUN mkdir -p /app/data/raw /app/data/chroma_db /app/data/bm25 /app/eval/reports && \
-    chown -R user:user /app
+RUN chown -R user:user /app
 
 # Switch to non-root user
 USER user
+
+ENV OMP_NUM_THREADS=2 \
+    RAW_DATA_DIR=/tmp/indic-demo/raw \
+    PROCESSED_DATA_DIR=/tmp/indic-demo/processed \
+    CHROMA_PERSIST_DIRECTORY=/tmp/indic-demo/chroma \
+    BM25_PERSIST_PATH=/tmp/indic-demo/processed/bm25_index.pkl
 
 # Pre-generate corpus and index if not present
 RUN python -m src.run_indexing

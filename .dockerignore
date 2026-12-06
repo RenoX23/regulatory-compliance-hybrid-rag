@@ -13,3 +13,5 @@ htmlcov/
 dist/
 build/
 data/official-cache/
+data/chroma_db/
+data/**/bm25_index.pkl
