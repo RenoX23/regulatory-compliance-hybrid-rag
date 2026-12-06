@@ -1,0 +1,6 @@
+[
+  {"id":"sebi-window-results","query":"For financial results, when does the trading window restriction period end?","page":20,"evidence":"48 hours after the declaration of financial results"},
+  {"id":"sebi-window-family","query":"Whose trading is restricted during a trading window closure?","page":20,"evidence":"designated persons and their immediate relatives shall not trade"},
+  {"id":"sebi-window-scope","query":"Which transactions are covered by the PAN ISIN freeze for financial results?","page":20,"evidence":"on-market transactions, off-market transfers and creation of pledge"},
+  {"id":"sebi-freeze-update","query":"When should additions or deletions to designated persons be effected?","page":33,"evidence":"effected within two trading days of receipt of intimation"}
+]
