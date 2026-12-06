@@ -64,6 +64,7 @@ class QueryRequest(BaseModel):
     top_k: int = Field(default=3, ge=1, le=20, description="Final number of context chunks")
     regulator_filter: Optional[Regulator] = Field(default=None, description="Optional regulator filter")
     enable_reranking: bool = Field(default=True, description="Whether to apply cross-encoder reranker")
+    provider: Optional[str] = Field(default=None, pattern="^(deterministic|groq|gemini)$", description="Optional generation provider")
 
 
 class QueryResponse(BaseModel):

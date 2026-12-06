@@ -95,7 +95,7 @@ class DeterministicComplianceGenerator(BaseLLMGenerator):
 
         top_chunk = contexts[0]
         # If the highest score is too low, invoke fallback
-        if top_chunk.score < settings.MIN_CONFIDENCE_THRESHOLD:
+        if top_chunk.retrieval_type != "rrf" and top_chunk.score < settings.MIN_CONFIDENCE_THRESHOLD:
             return (
                 "INSUFFICIENT_REGULATORY_EVIDENCE: The provided RBI/SEBI regulatory corpus "
                 "does not contain sufficient authoritative grounds to answer this query with legal certainty."
@@ -121,9 +121,9 @@ class DeterministicComplianceGenerator(BaseLLMGenerator):
         return "\n".join(answer_lines)
 
 
-def get_llm_generator() -> BaseLLMGenerator:
+def get_llm_generator(provider: Optional[str] = None) -> BaseLLMGenerator:
     """Create the explicitly configured provider; fail clearly on bad configuration."""
-    provider = settings.DEFAULT_LLM_PROVIDER.strip().lower()
+    provider = (provider or settings.DEFAULT_LLM_PROVIDER).strip().lower()
     if provider == "deterministic":
         return DeterministicComplianceGenerator()
     if provider == "gemini":
