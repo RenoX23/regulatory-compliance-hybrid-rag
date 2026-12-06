@@ -83,3 +83,9 @@ A live Groq comparison returned the expected bank and NBFC page citations and a 
 ## Embedding cache follow-up
 
 The official index now reuses per-document vectors keyed to source text and pinned model revision. The in-memory search structures still rebuild after restart. On this local CPU, a fresh-process live request with prepared cache took 14.70 seconds, compared with the earlier 109.19-second uncached request. These were single observations at different times. The three-case retrieval check produced the same labeled-page hits. Cache tests cover reuse across combined and single-source indexes, text and model changes, and corrupt files. The full local suite passed 98 tests with two dependency warnings; Ruff, mypy and the wheel build passed. The image configuration prebuilds the vectors, but the Docker daemon was unavailable so the image build and deployment remain unverified.
+
+## Vercel deployment
+
+Vercel built the CPU container and assigned the public alias `https://indiccompliance.vercel.app/`. The first build failed opening the demo SQLite database. The retry passed after moving the demo index paths into writable scratch space and excluding local index artifacts. The image build prepared the official embedding cache.
+
+Unauthenticated requests returned HTTP 200 for the homepage, JavaScript asset, eight-source catalog, and official passage search. The first hosted cross-document search took 11.89 seconds and returned both expected RBI pages. This was a single observation. The hosted answer endpoint returned HTTP 503 because the deployment has no Groq credential. The deployment is usable in source-passages mode. Hosted answer generation remains unverified.
