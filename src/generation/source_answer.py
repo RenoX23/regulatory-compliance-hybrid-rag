@@ -12,8 +12,9 @@ def generate_source_answer(query: str, passages: list[dict[str, Any]], generate:
     if not passages:
         return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
     answer = generate(SOURCE_SYSTEM_PROMPT, build_source_prompt(query, passages)).strip()
-    if answer == "INSUFFICIENT_EVIDENCE":
-        return {"status": "insufficient_evidence", "answer": answer, "citations": []}
+    if re.match(r"^INSUFFICIENT_EVIDENCE(?:\s|$|[.:])", answer):
+        return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
+    answer = re.sub(r"【(S\d+)】", r"[\1]", answer)
     references = re.findall(r"\[S(\d+)\]", answer)
     source_tags = re.findall(r"\[S[^\]]*\]", answer, flags=re.IGNORECASE)
     if (not answer or not references or len(source_tags) != len(references)

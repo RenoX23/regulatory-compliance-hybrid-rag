@@ -12,7 +12,7 @@ def test_prompt_keeps_untrusted_text_and_source_metadata_as_data():
                "source_url": "https://example.org/source.pdf", "version_status": "dated-snapshot"}
     payload = json.loads(build_source_prompt("What is required?", [passage]))
     assert payload["source_passages"][0] == {
-        "id": "S1", "text": passage["text"], "page": 4,
+        "id": "S1", "text": passage["text"], "page": 4, "title": "",
         "source_url": passage["source_url"], "version_status": "dated-snapshot",
     }
 

@@ -17,3 +17,12 @@ def test_missing_and_hallucinated_citations_are_not_returned():
         assert generate_source_answer("Question?", [source], lambda system, prompt: output)["status"] == "invalid_citations"
     assert generate_source_answer("Question?", [], lambda system, prompt: "unused")["status"] == "insufficient_evidence"
     assert generate_source_answer("Question?", [source], lambda system, prompt: "INSUFFICIENT_EVIDENCE")["status"] == "insufficient_evidence"
+
+
+def test_fullwidth_citations_and_explained_refusal():
+    source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    result = generate_source_answer("Question?", [source], lambda system, prompt: "Finding 【S1】")
+    assert result["answer"] == "Finding [S1]"
+    assert generate_source_answer("Question?", [source], lambda system, prompt: "Finding 【S2】")["status"] == "invalid_citations"
+    refusal = generate_source_answer("Question?", [source], lambda system, prompt: "INSUFFICIENT_EVIDENCE\nNo relevant passage.")
+    assert refusal["answer"] == "INSUFFICIENT_EVIDENCE"
