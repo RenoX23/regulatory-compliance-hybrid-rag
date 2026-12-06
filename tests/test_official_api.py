@@ -140,3 +140,19 @@ def test_source_answer_requires_provider_and_maps_citation(monkeypatch):
     latency = response.json()["latency_ms"]
     assert set(latency) == {"retrieval", "generation", "total"}
     assert all(value >= 0 for value in latency.values())
+
+
+def test_source_excerpts_return_only_matching_text(monkeypatch):
+    import json
+    from src.generation import source_answer
+
+    source = {"text": "The bank shall formulate a loan policy with board approval within prudential guidelines.",
+              "page_number": 4, "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    monkeypatch.setattr(api.settings, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(api, "search_official_sources", lambda request: {"results": [source]})
+    output = json.dumps({"selections": [{"id": "S1", "quote": source["text"]}]})
+    monkeypatch.setattr(source_answer, "groq_source_generator", lambda system, prompt: output)
+    response = TestClient(api.app).post("/experimental/source-excerpts", json={"query": "valid query"})
+    assert response.status_code == 200
+    assert response.json()["excerpts"][0]["text"] == source["text"]
+    assert "incomplete or irrelevant" in response.json()["notice"]

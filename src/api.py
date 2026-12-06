@@ -182,6 +182,32 @@ def answer_from_official_sources(request: SourceSearchRequest) -> Dict[str, Any]
             "notice": "Experimental answer from dated sources; citation matches do not verify claims."}
 
 
+@app.post("/experimental/source-excerpts", tags=["Experimental"])
+def select_official_source_excerpts(request: SourceSearchRequest) -> Dict[str, Any]:
+    """Return model-selected text only after matching it to retrieved passages."""
+    from src.generation.source_answer import groq_source_generator
+    from src.generation.source_extract import select_source_excerpts
+
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="Query string cannot be empty.")
+    if not settings.GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="Source answer provider is not configured.")
+    started = time.perf_counter()
+    search_result = search_official_sources(request)
+    retrieved = time.perf_counter()
+    try:
+        response = select_source_excerpts(request.query, search_result["results"], groq_source_generator)
+    except Exception:
+        logger.exception("Source excerpt selection failed")
+        raise HTTPException(status_code=503, detail="Source excerpt selection is temporarily unavailable.") from None
+    finished = time.perf_counter()
+    return {**response, "retrieved_passages": search_result["results"],
+            "latency_ms": {"retrieval": round((retrieved - started) * 1000, 2),
+                           "selection": round((finished - retrieved) * 1000, 2),
+                           "total": round((finished - started) * 1000, 2)},
+            "notice": "Matched text can be incomplete or irrelevant; review the source and applicability."}
+
+
 def get_pipeline() -> RegulatoryRAGPipeline:
     """Retrieve or initialize the singleton RAG pipeline."""
     global _pipeline
