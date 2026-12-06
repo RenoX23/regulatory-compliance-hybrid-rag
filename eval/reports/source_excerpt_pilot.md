@@ -1,0 +1,7 @@
+# Source-excerpt pilot
+
+On 2026-12-06, four previously retrieved cases were replayed through the Groq `openai/gpt-oss-20b` excerpt selector. The selector asks for verbatim text and the application rejects a response unless every excerpt matches a retrieved passage after whitespace normalization, has a valid source ID, and ends in sentence punctuation. It does not check whether an excerpt starts at a sentence boundary or whether the selection is relevant, complete, or legally applicable.
+
+In an initial run, the selector returned a truncated NBFC exemption fragment ending in “of the”. An ending-punctuation check was added and the four cases repeated. The bank cooling-off and SEBI financial-results window questions returned matching excerpts; the NBFC exemption and SEBI transaction-scope selections were rejected as invalid. This improves resistance to that observed truncation but is not evidence that all incomplete quotations will be rejected. The full retrieved passages remain available for context.
+
+The sample was selected after observing answer errors and is not independent. Reproduce by first running the source-answer evaluation to create local run files, then use `python -m eval.source_excerpt_probe RUN_FILE --case CASE_ID`. Selection involves a live model call and may vary; output can contain private queries or passages. This pilot is not a claim-support benchmark or an end-to-end legal evaluation.
