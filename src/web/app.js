@@ -26,9 +26,15 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
 });
 updateThemeToggle();
 const examples = {
+  'all': ['What is the cooling-off period for a digital loan?', 'What information belongs in the structured digital database?'],
   'rbi-nbfc-credit-2026': ['What is the cooling-off period for a digital loan?', 'What is the limit on a default loss guarantee?'],
   'rbi-commercial-bank-credit-2026': ['What is the minimum cooling-off period for a bank digital loan?', 'Which portal receives digital lending app reports?'],
   'sebi-surveillance-2026': ['When does the trading window restriction period end for financial results?', 'Who is restricted during a trading window closure?'],
+  'sebi-pit-regulations-2025': ['What is unpublished price sensitive information?', 'When must the trading window be closed?'],
+  'sebi-pit-faq-2026': ['What information should be maintained in a structured digital database?', 'Who must maintain a structured digital database?'],
+  'rbi-nbfc-faq-2026': ['What is a non-banking financial company?', 'How can a borrower verify a digital lending app?'],
+  'rbi-floating-loan-faq-2025': ['Which loans are covered by the floating interest rate reset guidance?', 'How should a borrower be informed of a rate reset?'],
+  'rbi-financial-awareness-2024': ['What should a borrower review before taking a digital loan?', 'How can a borrower raise a grievance about digital lending?'],
   'demo-all': ['What is the notice period for cheque dishonour under Section 138?', 'When must the trading window be closed?'],
   'demo-RBI': ['What is the Net Owned Fund requirement for NBFC registration?', 'What is the cooling-off period for digital lending?'],
   'demo-SEBI': ['When must the trading window be closed?', 'What are the rules on unpublished price sensitive information?'],

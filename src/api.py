@@ -47,7 +47,11 @@ _official_reranker = None
 _official_reranker_lock = Lock()
 
 
-SourceId = Literal["rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026", "sebi-surveillance-2026"]
+SourceId = Literal[
+    "rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026", "sebi-surveillance-2026",
+    "sebi-pit-regulations-2025", "sebi-pit-faq-2026", "rbi-nbfc-faq-2026",
+    "rbi-floating-loan-faq-2025", "rbi-financial-awareness-2024",
+]
 
 
 class SourceSearchOptions(BaseModel):
@@ -61,7 +65,7 @@ class SourceSearchOptions(BaseModel):
 class SourceSearchRequest(SourceSearchOptions):
     """Search one explicitly selected snapshot."""
 
-    source_id: SourceId = "rbi-nbfc-credit-2026"
+    source_id: SourceId | Literal["all"] = "rbi-nbfc-credit-2026"
 
 
 @app.get("/experimental/sources", tags=["Experimental"])
@@ -104,7 +108,10 @@ def get_official_index(source_id: str = "rbi-nbfc-credit-2026"):
                 from src.indexing.official_index import OfficialSnapshotIndex
                 from src.ingestion.official_snapshots import chunk_source_pages, extract_snapshot
 
-                pages = extract_snapshot(settings.BASE_DIR / "corpus", source_id)
+                source_ids = get_args(SourceId) if source_id == "all" else (source_id,)
+                pages = []
+                for selected_source in source_ids:
+                    pages.extend(extract_snapshot(settings.BASE_DIR / "corpus", selected_source))
                 if _official_embeddings is None:
                     _official_embeddings = SentenceTransformerEmbeddings(
                         model_name=OFFICIAL_EMBEDDING_MODEL, device="cpu", revision=OFFICIAL_EMBEDDING_REVISION
@@ -147,7 +154,7 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
         logger.exception("Experimental source search failed")
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None
     return {
-        "notice": "Experimental passage retrieval from a dated RBI source; verify applicability and amendments.",
+        "notice": "Experimental passage retrieval from dated sources; verify applicability and amendments.",
         "source_id": request.source_id,
         "evidence_sufficiency": "not_assessed",
         "retrieval_method": "hybrid_reranked" if request.rerank else "hybrid",

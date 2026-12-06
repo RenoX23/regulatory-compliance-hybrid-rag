@@ -73,6 +73,33 @@ def test_source_search_passes_explicit_source_and_rejects_unknown(monkeypatch):
     assert client.post("/experimental/source-search", json={"query": "valid query", "source_id": "unknown"}).status_code == 422
 
 
+def test_shared_corpus_search_and_answer_keep_citations_from_both_sources(monkeypatch):
+    from src.generation import source_answer
+
+    class FakeIndex:
+        def search(self, query, top_k):
+            return [
+                {"text": "Bank passage", "title": "Bank document", "source_id": "bank",
+                 "page_number": 4, "source_url": "https://example.org/bank.pdf", "version_status": "dated"},
+                {"text": "NBFC passage", "title": "NBFC document", "source_id": "nbfc",
+                 "page_number": 7, "source_url": "https://example.org/nbfc.pdf", "version_status": "dated"},
+            ]
+
+    def get_index(source_id):
+        assert source_id == "all"
+        return FakeIndex()
+
+    monkeypatch.setattr(api, "get_official_index", get_index)
+    monkeypatch.setattr(api.settings, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(source_answer, "groq_source_generator", lambda *_: "Bank rule [S1] and NBFC rule [S2].")
+    client = TestClient(api.app)
+    response = client.post("/experimental/source-answer", json={"query": "Compare the rules", "source_id": "all"})
+    assert response.status_code == 200
+    body = response.json()
+    assert [(item["title"], item["page"]) for item in body["citations"]] == [("Bank document", 4), ("NBFC document", 7)]
+    assert body["retrieved_passages"][1]["source_page_url"].endswith("#page=7")
+
+
 def test_search_all_keeps_results_grouped_by_source(monkeypatch):
     calls = []
 

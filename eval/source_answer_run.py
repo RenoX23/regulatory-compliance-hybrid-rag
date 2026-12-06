@@ -20,7 +20,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True, help="New output file; existing files are not overwritten")
     parser.add_argument("--positive-cases", default="nbfc_fresh_cases.json")
     parser.add_argument("--negative-cases", default="nbfc_negative_cases.json")
-    parser.add_argument("--source", choices=["rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026", "sebi-surveillance-2026"], default="rbi-nbfc-credit-2026")
+    parser.add_argument("--source", choices=[
+        "all", "rbi-nbfc-credit-2026", "rbi-commercial-bank-credit-2026", "sebi-surveillance-2026",
+        "sebi-pit-regulations-2025", "sebi-pit-faq-2026", "rbi-nbfc-faq-2026",
+        "rbi-floating-loan-faq-2025", "rbi-financial-awareness-2024",
+    ], default="rbi-nbfc-credit-2026")
     parser.add_argument("--no-rerank", action="store_true", help="Use hybrid retrieval without cross-encoder reranking")
     parser.add_argument("--interval", type=float, default=0, help="Seconds to wait between requests")
     args = parser.parse_args()

@@ -9,7 +9,7 @@ IndicCompliance is a regulatory research prototype that combines dense search, B
 - Citation matching checks whether a citation string matches retrieved metadata. It does not check whether a claim is supported by the source.
 - With reranking disabled, the demo API can still use the selected provider. RRF scores describe ranking and are not used as answer confidence.
 - The official source snapshots use a separate index from the legacy Streamlit answer pipeline. The new web interface offers both paths. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
-- The API exposes `/experimental/source-search` for passage retrieval from separately selected RBI NBFC, RBI commercial-bank, and SEBI surveillance snapshots. Small pilots have missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
+- The API exposes `/experimental/source-search` for retrieval from eight RBI and SEBI snapshots, selected individually or together. Small pilots have missed relevant passages. Search does not assess whether evidence is sufficient.
 - Retrieved passages include the original document URL and a page link. The score probe found overlap between answerable and out-of-scope questions, so the source-search endpoint does not use a score-based refusal threshold.
 - Source search optionally accepts `"rerank": true`; CPU reranking is much slower, and neither ranking method verifies a claim.
 - `/experimental/source-answer` can generate source-referenced answers with a configured Groq key. Citation IDs and certain named-source attributions are checked, but these checks do not prove claims. Cited answers have misrepresented an obligation and a trading-window period; see `eval/reports/bank_answer_pilot.md` and `eval/reports/sebi_answer_pilot.md`. Two attempted mitigations failed (`eval/reports/answer_mitigation_check.md`). A failed attribution check is retried once, which can increase latency and provider cost. Answers require human review.
@@ -21,7 +21,7 @@ The [`corpus/`](corpus/) manifest records official RBI source URLs, hashes, date
 
 In a small five-question pilot over the withdrawn historical PDF, dense search retrieved the specified source passage in the top three for 5/5 questions; hybrid retrieval did so for 4/5. This is not a representative accuracy benchmark. See the [pilot report](eval/reports/official_retrieval_pilot.md) for cases, method, and limitations.
 
-`GET /experimental/sources` lists the snapshots selectable by the source-search and source-answer APIs. `/experimental/source-search-all` searches each source separately and groups results by source; generated answers still use one selected snapshot per request. The [feature inventory](docs/feature-parity.md) identifies differences from the existing Streamlit interface.
+`GET /experimental/sources` lists the eight selectable snapshots. Choose `all` in source-search or source-answer to retrieve across one shared index, or select an individual document. `/experimental/source-search-all` separately returns results grouped by source. The shared index is built in memory on first use and rebuilt after a restart.
 
 ## Run locally
 
