@@ -21,7 +21,7 @@ The [`corpus/`](corpus/) manifest records official RBI source URLs, hashes, date
 
 In a small five-question pilot over the withdrawn historical PDF, dense search retrieved the specified source passage in the top three for 5/5 questions; hybrid retrieval did so for 4/5. This is not a representative accuracy benchmark. See the [pilot report](eval/reports/official_retrieval_pilot.md) for cases, method, and limitations.
 
-`GET /experimental/sources` lists the eight selectable snapshots. Choose `all` in source-search or source-answer to retrieve across one shared index, or select an individual document. `/experimental/source-search-all` separately returns results grouped by source. The shared index is built in memory on first use and rebuilt after a restart.
+`GET /experimental/sources` lists the eight selectable snapshots. Choose `all` in source-search or source-answer to retrieve across one shared index, or select an individual document. `/experimental/source-search-all` separately returns results grouped by source. Embeddings are cached under `data/official-cache/` by document text and model revision; the search index is reconstructed in memory on first use. A first run builds the cache, and source or model changes trigger new embeddings.
 
 ## Run locally
 
@@ -36,6 +36,8 @@ uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
 Open `http://127.0.0.1:8000` for the audit workspace, corpus browser, evaluation tables, and architecture walkthrough. The theme follows your system preference until you choose light or dark. Official-source AI answers require `GROQ_API_KEY` in the environment or an ignored `.env` file. You can browse passages offline in either collection. Run `streamlit run app.py` to open the original interface for comparison.
+
+To prepare official-source vectors before starting the server, run `python -c "from src.api import get_official_index; get_official_index('all')"`. The container build runs this step for the bundled official snapshots.
 
 To inspect the source snapshots and run the exploratory retrieval check:
 
