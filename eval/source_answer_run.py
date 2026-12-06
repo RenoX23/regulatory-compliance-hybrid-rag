@@ -9,6 +9,9 @@ from fastapi.testclient import TestClient
 
 from src.api import app
 from src.config import settings
+from src.generation.source_prompt import SOURCE_SYSTEM_PROMPT
+from src.indexing.embeddings import OFFICIAL_EMBEDDING_REVISION
+from src.retrieval.official_reranker import RERANKER_REVISION
 
 
 def main() -> None:
@@ -39,6 +42,8 @@ def main() -> None:
                              "latency_ms": round((time.perf_counter() - start) * 1000, 2),
                              "manual_claim_support": None})
     result = {"model": settings.GROQ_MODEL, "temperature": 0.0, "max_output_tokens": 1024, "seed": None,
+              "system_prompt": SOURCE_SYSTEM_PROMPT, "embedding_revision": OFFICIAL_EMBEDDING_REVISION,
+              "reranker_revision": RERANKER_REVISION,
               "source": "rbi-nbfc-credit-2026", "rows": rows,
               "note": "Manual review required; citation-ID matches do not establish claim support."}
     with args.output.open("x", encoding="utf-8") as output:
