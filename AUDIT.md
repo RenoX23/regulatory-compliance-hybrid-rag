@@ -65,3 +65,11 @@ Verdict: **local prototype improved; public release incomplete**. The measured n
 ## Theme follow-up
 
 The interface now provides a light/dark switch with a browser-saved selection and a system preference default. In a local browser, switching both ways, persistence across reloads, system preference changes, and a 390px viewport were checked. The web-interface tests, JavaScript syntax check, Ruff, and wheel build passed; the wheel includes the theme stylesheet. This visual check does not alter the release verdict above.
+
+## Audit workspace review
+
+Used original revision `4801dff` as the feature baseline and reused the tested FastAPI retrieval and provider paths. The workspace restores persistent controls, dedicated corpus, evaluation and architecture views, a filterable demo document table, and side-by-side response and evidence panes. The corpus tables label the official snapshots and generated collection separately. Timing displays only stages supplied by the active endpoint.
+
+The full local suite passed with 94 tests and two dependency warnings. Ruff, mypy, JavaScript syntax checking and the wheel build passed. A local Chrome check covered both corpus tables, demo filtering, navigation, top-K on a statutory demo query, offline SEBI search, and one live Groq SEBI answer with page links. The mobile view at 390 pixels had no horizontal overflow in dark mode. The final presentation adjustment aligns evidence IDs with the answer and renders basic emphasis as text nodes.
+
+Verdict: local workspace ready for owner review. Gemini generation and public hosting were outside this check. The live answer check does not change the answer-quality findings above.
