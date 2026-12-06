@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from src.generation.source_prompt import build_source_prompt
+from src.generation.source_prompt import SOURCE_SYSTEM_PROMPT, build_source_prompt
 
 
 def test_prompt_keeps_untrusted_text_and_source_metadata_as_data():
@@ -22,3 +22,7 @@ def test_prompt_rejects_empty_question_or_evidence():
         build_source_prompt(" ", [{}])
     with pytest.raises(ValueError, match="passage"):
         build_source_prompt("Question", [])
+
+
+def test_prompt_reserves_source_attribution_for_metadata():
+    assert "Do not name or attribute" in SOURCE_SYSTEM_PROMPT

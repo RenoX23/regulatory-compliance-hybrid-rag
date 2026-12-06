@@ -23,7 +23,7 @@ def generate_source_answer(query: str, passages: list[dict[str, Any]], generate:
     citations = []
     for ref in dict.fromkeys(references):
         passage = passages[int(ref) - 1]
-        citations.append({"id": f"S{ref}", "source_url": passage["source_url"], "page": passage["page_number"],
+        citations.append({"id": f"S{ref}", "title": passage.get("title", ""), "source_url": passage["source_url"], "page": passage["page_number"],
                           "version_status": passage["version_status"]})
     return {"status": "answer", "answer": answer, "citations": citations,
             "support_verified": False}
