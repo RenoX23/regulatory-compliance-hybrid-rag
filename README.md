@@ -9,16 +9,19 @@ IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian
 - Citation matching checks whether a citation string matches retrieved metadata. It does not check whether a claim is supported by the source.
 - With reranking disabled, the legacy API returns retrieved passages only; RRF scores are not calibrated answer confidence.
 - The official source snapshots and separate experimental retrieval index are not connected to Streamlit or the legacy answer pipeline. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
-- The API exposes `/experimental/source-search` for passage retrieval from separately selected NBFC and commercial-bank RBI snapshots. Small pilots have missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
+- The API exposes `/experimental/source-search` for passage retrieval from separately selected RBI NBFC, RBI commercial-bank, and SEBI surveillance snapshots. Small pilots have missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
 - Retrieved passages include the original document URL and a page link. The score probe found overlap between answerable and out-of-scope questions, so the source-search endpoint does not use a score-based refusal threshold.
 - Source search optionally accepts `"rerank": true`; CPU reranking is much slower, and neither ranking method verifies a claim.
-- `/experimental/source-answer` can generate source-referenced answers with a configured Groq key. Citation IDs and certain named-source attributions are checked, but these checks do not prove claims. A failed attribution check is retried once, which can increase latency and provider cost. Small live evaluations and limitations are documented in `eval/reports/source_answer_pilot.md` and `eval/reports/source_answer_check.md`.
+- `/experimental/source-answer` can generate source-referenced answers with a configured Groq key. Citation IDs and certain named-source attributions are checked, but these checks do not prove claims. Cited answers have misrepresented an obligation and a trading-window period; see `eval/reports/bank_answer_pilot.md` and `eval/reports/sebi_answer_pilot.md`. Two attempted mitigations failed (`eval/reports/answer_mitigation_check.md`). A failed attribution check is retried once, which can increase latency and provider cost. Answers require human review.
+- `/experimental/source-excerpts` selects quoted passages with Groq and rejects quotes that do not match the retrieved source text after whitespace normalization. This prevents altered text from being returned as a quote; it does not ensure that a quote is complete, relevant, or current. The full retrieved passages are also returned for review. The small pilot and its failures are documented in `eval/reports/source_excerpt_pilot.md`.
 
 ## Source-backed retrieval pilot
 
 The [`corpus/`](corpus/) manifest records official RBI source URLs, hashes, dates, and version warnings. The original 2025 digital lending directions are watermarked **Withdrawn** and are retained for historical research. A newer NBFC credit-facilities snapshot is dated July 2026; linked annexes and later amendments require review.
 
 In a small five-question pilot over the withdrawn historical PDF, dense search retrieved the specified source passage in the top three for 5/5 questions; hybrid retrieval did so for 4/5. This is not a representative accuracy benchmark. See the [pilot report](eval/reports/official_retrieval_pilot.md) for cases, method, and limitations.
+
+`GET /experimental/sources` lists the snapshots selectable by the source-search and source-answer APIs. `/experimental/source-search-all` searches each source separately and groups results by source; generated answers still use one selected snapshot per request. The [feature inventory](docs/feature-parity.md) identifies differences from the existing Streamlit interface.
 
 ## Run locally
 
