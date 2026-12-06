@@ -1,0 +1,7 @@
+# Separate source-answer check
+
+On 2026-12-06, the source-answer endpoint was run on five contributor-authored answerable questions and five out-of-scope questions committed in `24f237b`. All use the same dated RBI NBFC document as the earlier pilots. The provider was Groq `openai/gpt-oss-20b`; the pinned BGE models retrieved and reranked 20 candidates. Outputs were reviewed by the project contributor, not an independent domain expert.
+
+Before the attribution guard, all five answerable questions returned answers citing the expected page, and all five out-of-scope questions returned explicit insufficient evidence. Median end-to-end latency was 9,028.9 ms, including the first cold request. One answer attributed the NBFC-P2P DLG prohibition to a referenced directions document that was not retrieved; the actual source was the NBFC Credit Facilities snapshot. These figures measure this small set only, not general accuracy or legal correctness.
+
+Afterward, an attribution guard was added for certain phrases such as “according to ... directions.” An offline replay of the five recorded answers allowed four and suppressed the one with the incorrect named-source attribution. This is a targeted replay, not a new live evaluation. The pattern is incomplete and can suppress legitimate answers or miss other attribution forms. Citation and attribution checks do not establish that every claim is supported. A larger independent evaluation, adversarial cases, and live review of the changed path remain necessary. Request cost was not recorded.
