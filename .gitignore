@@ -14,6 +14,7 @@ venv/
 ENV/
 .env
 .env.*
+.vercel/
 !.env.example
 
 # Jupyter Notebooks

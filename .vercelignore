@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv/
+.vercel/
+data/chroma_db/
+data/official-cache/
+data/**/bm25_index.pkl
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/

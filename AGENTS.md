@@ -5,7 +5,7 @@
 - Run: `streamlit run app.py` or `uvicorn src.api:app --host 0.0.0.0 --port 8000`.
 - Test: `python -m pytest tests/ -v`.
 - Lint: install the development extras (`pip install -e ".[dev]"`), then run `python -m ruff check .`.
-- Build: `docker build -t regulatory-compliance-rag .`.
+- Build: `docker build -f Dockerfile.vercel -t regulatory-compliance-rag .`.
 - The above commands were identified from project files; a clean installation and build have not been verified.
 
 ## Directory map

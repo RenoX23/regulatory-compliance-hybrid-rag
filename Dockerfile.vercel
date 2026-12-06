@@ -5,7 +5,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
-    PORT=7860
+    PORT=80
 
 # Install OS dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -24,7 +24,7 @@ ENV HOME=/home/user \
 
 # Install Python dependencies
 COPY --chown=user:user requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch==2.14.0+cpu' && \
     pip install --no-cache-dir -r requirements.txt
 
 # Copy application source code
@@ -44,11 +44,11 @@ RUN python -m src.run_indexing
 RUN python -c "from src.api import get_official_index; get_official_index('all')"
 
 # Expose the API and research interface
-EXPOSE 7860
+EXPOSE 80
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD curl -f "http://localhost:${PORT:-7860}/" || exit 1
+    CMD curl -f "http://localhost:${PORT:-80}/" || exit 1
 
 # Launch the API and research interface
-CMD ["sh", "-c", "exec uvicorn src.api:app --host 0.0.0.0 --port \"${PORT:-7860}\""]
+CMD ["sh", "-c", "exec uvicorn src.api:app --host 0.0.0.0 --port \"${PORT:-80}\""]
