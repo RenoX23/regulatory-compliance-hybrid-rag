@@ -73,3 +73,9 @@ Used original revision `4801dff` as the feature baseline and reused the tested F
 The full local suite passed with 94 tests and two dependency warnings. Ruff, mypy, JavaScript syntax checking and the wheel build passed. A local Chrome check covered both corpus tables, demo filtering, navigation, top-K on a statutory demo query, offline SEBI search, and one live Groq SEBI answer with page links. The mobile view at 390 pixels had no horizontal overflow in dark mode. The final presentation adjustment aligns evidence IDs with the answer and renders basic emphasis as text nodes.
 
 Verdict: local workspace ready for owner review. Gemini generation and public hosting were outside this check. The live answer check does not change the answer-quality findings above.
+
+## Shared-source retrieval follow-up
+
+Five official RBI and SEBI documents were added, bringing the selectable official corpus to eight. The shared in-memory index supports cross-document search and answers with source/page metadata. Three precommitted contributor-authored comparison questions produced both labeled pages in 2/3 cases at top ten. A single-source baseline necessarily found at most one of each pair. The third shared search found the intended regulations document on another page but missed its labeled page.
+
+A live Groq comparison returned the expected bank and NBFC page citations and a supported one-day minimum. The first local request took 109.19 seconds, including cold index construction. This single smoke test does not resolve the earlier answer-quality limitations. Hash checks, 95 tests, Ruff, mypy and JavaScript syntax checking passed. The added index is in memory and rebuilds on restart. See `eval/reports/multi_source_retrieval.md` for the method and limits.
