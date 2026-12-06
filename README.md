@@ -43,6 +43,8 @@ For tests, install development dependencies with `pip install -e ".[dev]"`, then
 
 The deterministic generator is the default. Cloud providers require explicit configuration and credentials; `OUTBOUND_TIMEOUT_SECONDS` sets their request timeout (30 seconds by default).
 
+For the official-source Groq answer path, the service logs model name and token counts at INFO level when usage is returned by the provider; it does not log prompts in that usage event. Provider cost depends on current pricing and is not calculated by the service.
+
 To evaluate the experimental official-source answer path, configure `GROQ_API_KEY` in your shell or an ignored `.env` file, then run `python -m eval.source_answer_run --output eval/local-answer-run.json`. The runner makes live model requests, may incur provider charges, and requires manual review of claim support. Never commit credentials or evaluation outputs containing private questions.
 
 ## Project layout

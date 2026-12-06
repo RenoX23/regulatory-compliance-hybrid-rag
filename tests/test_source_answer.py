@@ -53,3 +53,25 @@ def test_matching_named_source_is_not_suppressed():
               "version_status": "dated", "title": "Reserve Bank of India (NBFC - Credit Facilities) Directions, 2025"}
     output = "According to the Reserve Bank of India (NBFC – Credit Facilities) Directions, a rule applies. [S1]"
     assert generate_source_answer("Question?", [source], lambda system, prompt: output)["status"] == "answer"
+
+
+def test_provider_logs_token_counts_without_prompt(monkeypatch, caplog):
+    import logging
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import groq
+    from src.config import settings
+    from src.generation.source_answer import groq_source_generator
+
+    response = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=12, completion_tokens=4),
+                               choices=[SimpleNamespace(message=SimpleNamespace(content="Answer [S1]"))])
+    client = Mock()
+    client.chat.completions.create.return_value = response
+    monkeypatch.setattr(groq, "Groq", lambda **kwargs: client)
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-secret")
+    with caplog.at_level(logging.INFO, logger="src.generation.source_answer"):
+        assert groq_source_generator("system", "private prompt") == "Answer [S1]"
+    assert "prompt_tokens=12" in caplog.text
+    assert "private prompt" not in caplog.text
+    assert "test-secret" not in caplog.text

@@ -1,11 +1,14 @@
 """Source-backed generation with explicit citation-reference validation."""
 
 import re
+import logging
 import unicodedata
 from collections.abc import Callable
 from typing import Any
 
 from src.generation.source_prompt import SOURCE_SYSTEM_PROMPT, build_source_prompt
+
+logger = logging.getLogger(__name__)
 
 
 def generate_source_answer(query: str, passages: list[dict[str, Any]], generate: Callable[[str, str], str]) -> dict[str, Any]:
@@ -60,4 +63,7 @@ def groq_source_generator(system: str, prompt: str) -> str:
         messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         temperature=0.0, max_tokens=1024,
     )
+    if response.usage is not None:
+        logger.info("source_answer_usage model=%s prompt_tokens=%s completion_tokens=%s",
+                    settings.GROQ_MODEL, response.usage.prompt_tokens, response.usage.completion_tokens)
     return response.choices[0].message.content or ""
