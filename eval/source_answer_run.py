@@ -15,14 +15,16 @@ def main() -> None:
     """Run fixed positive and negative cases and write a reviewable result file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New output file; existing files are not overwritten")
+    parser.add_argument("--positive-cases", default="nbfc_fresh_cases.json")
+    parser.add_argument("--negative-cases", default="nbfc_negative_cases.json")
     args = parser.parse_args()
     if not settings.GROQ_API_KEY:
         parser.error("GROQ_API_KEY must be configured before running live evaluation")
     if args.output.exists():
         parser.error("Output file already exists")
     root = Path(__file__).resolve().parent
-    positive = json.loads((root / "nbfc_fresh_cases.json").read_text(encoding="utf-8"))
-    negative = json.loads((root / "nbfc_negative_cases.json").read_text(encoding="utf-8"))
+    positive = json.loads((root / args.positive_cases).read_text(encoding="utf-8"))
+    negative = json.loads((root / args.negative_cases).read_text(encoding="utf-8"))
     rows = []
     with TestClient(app) as client:
         for answerable, cases in ((True, positive), (False, negative)):

@@ -1,0 +1,7 @@
+[
+  {"id":"check-unmatched","query":"Must a lending service provider disclose unmatched lenders to a borrower?","page":15,"evidence":"name of the unmatched lenders shall also be disclosed"},
+  {"id":"check-cash","query":"When must cash recovery on a delinquent loan be reflected in the borrower's account?","page":18,"evidence":"reflected in full in the borrower’s account on the same day"},
+  {"id":"check-endorsement","query":"Does inclusion in RBI's digital lending app reporting confer authorisation or endorsement?","page":22,"evidence":"shall not be construed"},
+  {"id":"check-p2p","query":"Can an NBFC peer-to-peer platform enter into DLG arrangements for its facilitated loans?","page":24,"evidence":"shall not enter into DLG arrangements"},
+  {"id":"check-storage-abroad","query":"How long can customer data processed outside India remain on servers outside India?","page":20,"evidence":"within 24 hours of processing"}
+]

@@ -1,0 +1,7 @@
+[
+  {"id":"check-weather","query":"Will it rain in Mumbai tomorrow?"},
+  {"id":"check-meal","query":"How do I cook a vegetarian biryani?"},
+  {"id":"check-eu","query":"What does the EU AI Act require of general purpose AI providers?"},
+  {"id":"check-train","query":"When does the next Bengaluru to Chennai train leave?"},
+  {"id":"check-sebi","query":"What are SEBI's current mutual fund expense ratio limits?"}
+]
