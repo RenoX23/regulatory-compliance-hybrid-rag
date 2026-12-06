@@ -31,8 +31,11 @@ a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--sidebar-outline); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.brand { color: inherit; font: 700 19px 'Libre Baskerville', Georgia, serif; text-decoration: none; }
-.brand span { color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: inherit; font-size: 15px; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; width: 35px; height: 35px; background: var(--accent); color: var(--accent-ink); border-radius: 7px; }
+.brand svg, .engine-link svg, .document-icon svg { width: 20px; height: 20px; }
+.brand-copy strong { color: var(--accent); }
+.brand-copy small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .07em; }
 .workspace-header nav, .settings, #examples { display: flex; flex-wrap: wrap; gap: 8px; }
 .nav-link, .example {
   padding: 9px 11px;
@@ -43,13 +46,14 @@ a { color: var(--accent); }
   border-radius: 5px;
 }
 .nav-link:hover, .nav-link.active, .example:hover { background: var(--sidebar-active); }
-.nav-link.active { border-color: var(--sidebar-outline); font-weight: 700; }
+.nav-link.active { color: var(--accent); font-weight: 700; }
 .settings, .examples { margin-top: 22px; padding-top: 17px; border-top: 1px solid var(--sidebar-line); }
 .settings h2, .examples h2 { margin: 0 0 7px; font-size: 15px; }
 .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .settings h2, .settings .scope-note { grid-column: 1 / -1; }
 .settings label { display: grid; gap: 4px; font-size: 13px; }
-.settings select { width: 100%; padding: 8px; color: inherit; background: var(--surface); border: 1px solid var(--sidebar-outline); border-radius: 5px; }
+.settings select { width: 100%; padding: 8px; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.settings select:hover { border-color: var(--sidebar-outline); }
 .settings .toggle-label { display: flex; align-items: center; gap: 7px; padding: 8px 0; }
 .toggle-label input { width: 17px; height: 17px; accent-color: var(--accent); }
 .scope-note { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
@@ -74,10 +78,10 @@ h1 { margin: 17px 0 8px; font-size: clamp(30px, 4.6vw, 50px); font-weight: 400; 
 .primary-button { padding: 10px 18px; background: var(--accent); color: var(--accent-ink); border: 1px solid transparent; border-radius: 6px; font-weight: 700; }
 .primary-button:disabled { opacity: .65; cursor: wait; }
 .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.findings-card { background: var(--evidence); }
+.panel.findings-card { background: var(--evidence); }
 .findings-card .result-grid { grid-template-columns: 1fr; }
 .empty-state { margin: 65px auto; text-align: center; max-width: 270px; }
-.empty-state span { display: inline-grid; place-items: center; width: 48px; height: 54px; border: 1px solid var(--sidebar-outline); color: var(--accent); font: italic 26px Georgia, serif; }
+.document-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; color: var(--accent); background: var(--soft); }
 .empty-state h3 { font: 400 17px 'Libre Baskerville', Georgia, serif; }
 .panel { padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
 .panel h2 { margin: 0 0 12px; font-size: 21px; font-weight: 400; }
@@ -106,14 +110,32 @@ thead { background: var(--soft); }
 .filter-input { width: min(100%, 360px); margin: 10px 0; }
 .pipeline { display: grid; gap: 12px; padding-left: 25px; }
 .pipeline li::marker { color: var(--accent); font-weight: 700; }
+.hero { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding-top: clamp(20px, 4vw, 45px); }
+.hero #research-title { margin-top: 10px; }
+.project-type { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.hero .lead { max-width: 620px; }
+.engine-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; padding: 8px 10px; background: transparent; border: 1px solid transparent; color: var(--accent); font-size: 13px; white-space: nowrap; }
+.engine-link:hover { background: var(--soft); }
+.nav-link, .example, .engine-link, #question, .primary-button { border-radius: 9px; }
+.nav-link, .example, .settings select, .engine-link, .primary-button { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, filter .18s ease; }
+.primary-button span { margin-left: 8px; }
+.primary-button:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 4px 10px rgb(13 35 25 / 14%); }
+.question-card, .findings-card { border-radius: 12px; }
+.question-card { box-shadow: 0 6px 22px rgb(13 35 25 / 4%); }
 @media (max-width: 1000px) {
   .result-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
+  .hero { display: block; }
+  .hero .lead { margin-bottom: 10px; }
+  .engine-link { margin-bottom: 18px; }
   .workspace-header nav { order: 3; width: 100%; }
   .research-grid { grid-template-columns: 1fr; }
   main { padding: 14px 16px 32px; }
   .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-link, .example, .settings select, .engine-link, .primary-button { transition: none; }
 }
 @media (max-width: 360px) {
   #query-form, .settings { grid-template-columns: 1fr; }

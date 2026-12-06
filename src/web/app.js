@@ -126,6 +126,11 @@ function catalogTable(title, headings, rows, filterable = false) {
   return section;
 }
 
+$('#engine-link').addEventListener('click', () => {
+  $('.nav-link[data-view="architecture"]').click();
+  $('#architecture-title').focus();
+});
+
 async function loadSources() {
   const list = $('#source-list');
   if (list.dataset.state) return;
