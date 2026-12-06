@@ -51,7 +51,9 @@ function refreshScope() {
   $('#official-provider').hidden = isDemo();
   $('#scope-note').textContent = isDemo()
     ? 'Project-generated demonstration collection'
-    : 'Official source snapshot';
+    : scope.value === 'all'
+      ? 'Eight official snapshots · Up to 10 passages can improve cross-document coverage and increase model usage.'
+      : 'Official source snapshot';
   const container = $('#examples');
   container.replaceChildren();
   for (const item of examples[scope.value]) {
@@ -191,8 +193,13 @@ function addEvidence(passages, demo) {
 
 function displayAnswer(data, demo, selectedScope, started, reranked, searchOnly) {
   const answer = $('#answer'); answer.replaceChildren();
-  const text = searchOnly ? 'Browse the retrieved passages for this question.' :
+  let text = searchOnly ? 'Browse the retrieved passages for this question.' :
     data.answer?.replace(/^INSUFFICIENT_(?:REGULATORY_)?EVIDENCE.*$/s, 'The selected passages did not support an answer.') || 'No answer was returned.';
+  text = text.split('\n').map(line => {
+    if (!line.trim().startsWith('|')) return line;
+    if (/^\s*\|[\s|:-]+\|\s*$/.test(line)) return '';
+    return line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim()).join(' · ');
+  }).join('\n');
   text.replace(/^#{1,3}\s+/gm, '').split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g).forEach((part, index) => {
     if (index % 2 === 0) {
       answer.append(document.createTextNode(part));

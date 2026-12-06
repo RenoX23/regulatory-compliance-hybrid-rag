@@ -79,7 +79,7 @@
         </select>
       </label>
       <label>Top-K passages
-        <select id="top-k"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+        <select id="top-k"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option selected>10</option></select>
       </label>
       <label class="toggle-label"><input id="rerank" type="checkbox"> Cross-encoder reranking</label>
       <label>Answer provider
@@ -116,6 +116,15 @@
     <section id="evaluation" class="view" aria-labelledby="evaluation-title">
       <h1 id="evaluation-title">Evaluation</h1>
       <p class="lead">Compare retrieval methods on the labeled cases and see what changed from the original workflow.</p>
+      <section class="panel"><h2>Cross-document retrieval</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Comparison question</th><th scope="col">Single document</th><th scope="col">Shared index</th></tr></thead><tbody>
+          <tr><th scope="row">Digital-loan cooling period</th><td>1 / 2 pages</td><td>2 / 2 pages</td></tr>
+          <tr><th scope="row">Trading-window period</th><td>1 / 2 pages</td><td>2 / 2 pages</td></tr>
+          <tr><th scope="row">Structured digital database</th><td>1 / 2 pages</td><td>1 / 2 pages</td></tr>
+        </tbody></table></div>
+        <p>Three contributor-authored questions each expect pages from two sources. Results are measured in the top ten passages; the single-document baseline cannot retrieve the second source. These results do not measure answer accuracy.</p>
+        <a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag/blob/portfolio-improvements/eval/reports/multi_source_retrieval.md">View the comparison ↗</a>
+      </section>
       <section class="panel"><h2>Expected passage in the top three</h2>
         <div class="table-wrap"><table><thead><tr><th scope="col">Official snapshot</th><th scope="col">Dense</th><th scope="col">Hybrid</th><th scope="col">Hybrid + reranking</th></tr></thead>
           <tbody><tr><th scope="row">RBI · NBFC credit facilities</th><td>8 / 10</td><td>9 / 10</td><td>10 / 10</td></tr>
