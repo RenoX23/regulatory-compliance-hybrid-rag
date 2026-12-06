@@ -56,5 +56,20 @@
     "status": "dated-snapshot",
     "status_note": "Commercial-bank directions updated October 1, 2026; later changes and linked annexes require review. Not a guarantee of current law.",
     "status_source": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156"
+  },
+  {
+    "id": "sebi-surveillance-2026",
+    "title": "Master Circular on Surveillance of Securities Market",
+    "issuer": "Securities and Exchange Board of India",
+    "source_url": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2026/1778851789798.pdf",
+    "document_issued": "2023-03-23",
+    "document_updated": "2026-05-15",
+    "downloaded": "2026-12-06",
+    "filename": "sebi-surveillance-2026.pdf",
+    "sha256": "8191b73c0ce55022990dbc10f929caa40a078a827b4865d8acffbef589bc44fb",
+    "pages": 38,
+    "status": "dated-snapshot",
+    "status_note": "SEBI surveillance circular updated May 15, 2026. Later changes and related regulations require separate review; not a guarantee of current law.",
+    "status_source": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2026/1778851789798.pdf"
   }
 ]
