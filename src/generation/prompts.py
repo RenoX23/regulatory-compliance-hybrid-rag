@@ -1,4 +1,4 @@
-"""Auditor-grade compliance prompt templates and guardrails."""
+"""Prompt templates for the project-generated demonstration corpus."""
 
 from typing import List
 from src.schemas import RetrievalResult
@@ -14,7 +14,7 @@ Present a concise research summary and state that the original source needs revi
 
 
 def build_rag_prompt(query: str, contexts: List[RetrievalResult]) -> str:
-    """Construct the full prompt payload with verified context passages and citations."""
+    """Construct a prompt from demonstration context passages and citations."""
     context_blocks = []
     for idx, c in enumerate(contexts, start=1):
         citation = c.metadata.citation
