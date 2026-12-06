@@ -1,0 +1,17 @@
+[
+  {
+    "id": "digital-loan-cooling",
+    "query": "Compare the minimum digital loan cooling-off period for NBFCs and commercial banks.",
+    "expected": [{"source_id": "rbi-nbfc-credit-2026", "page": 18}, {"source_id": "rbi-commercial-bank-credit-2026", "page": 22}]
+  },
+  {
+    "id": "trading-window-results",
+    "query": "Compare the trading window restriction period for financial results under the insider trading regulations and surveillance circular.",
+    "expected": [{"source_id": "sebi-pit-regulations-2025", "page": 61}, {"source_id": "sebi-surveillance-2026", "page": 20}]
+  },
+  {
+    "id": "structured-database",
+    "query": "What do the insider trading regulations and SEBI FAQs say about maintaining a structured digital database?",
+    "expected": [{"source_id": "sebi-pit-regulations-2025", "page": 13}, {"source_id": "sebi-pit-faq-2026", "page": 5}]
+  }
+]
