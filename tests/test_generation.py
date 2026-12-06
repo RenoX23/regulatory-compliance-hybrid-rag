@@ -35,10 +35,10 @@ def test_build_rag_prompt():
     """Verify prompt formatting includes verified context and structured directives."""
     chunk = create_sample_retrieval()
     prompt = build_rag_prompt("What is the penalty for unsolicited cards?", [chunk])
-    assert "VERIFIED REGULATORY CONTEXT:" in prompt
+    assert "DEMONSTRATION CONTEXT" in prompt
     assert "RBI/2022-23/92" in prompt
     assert "Clause 6(a)" in prompt
-    assert "AUDITOR QUERY:" in prompt
+    assert "RESEARCH QUESTION:" in prompt
 
 
 def test_citation_validator_valid():
