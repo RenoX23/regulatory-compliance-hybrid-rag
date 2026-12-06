@@ -29,6 +29,8 @@ def main() -> None:
             for case in cases:
                 start = time.perf_counter()
                 response = client.post("/experimental/source-answer", json={"query": case["query"], "rerank": True})
+                if response.status_code != 200:
+                    raise RuntimeError(f"Evaluation stopped at {case['id']}: HTTP {response.status_code}")
                 rows.append({"id": case["id"], "query": case["query"], "expected_answerable": answerable,
                              "expected_page": case.get("page"), "expected_evidence": case.get("evidence"),
                              "http_status": response.status_code, "response": response.json(),

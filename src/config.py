@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     # Generation Settings
     DEFAULT_LLM_PROVIDER: str = "deterministic"  # "deterministic", "gemini", or "groq"
     GEMINI_MODEL: str = "gemini-1.5-flash"
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
     OUTBOUND_TIMEOUT_SECONDS: float = Field(default=30.0, ge=0.001)
 
     # Chunking Hyperparameters
