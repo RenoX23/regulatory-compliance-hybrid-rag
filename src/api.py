@@ -81,6 +81,15 @@ def list_official_sources() -> Dict[str, Any]:
     return {"sources": sources}
 
 
+@app.get("/corpus/demo", tags=["Indexing"])
+def list_demo_documents() -> dict[str, list[dict[str, str]]]:
+    """List metadata for the generated demonstration collection."""
+    from src.ingestion.corpus_data import REGULATORY_DOCUMENTS
+
+    fields = ("doc_id", "regulator", "title", "circular_number", "issue_date", "subject")
+    return {"documents": [{field: document[field] for field in fields} for document in REGULATORY_DOCUMENTS]}
+
+
 def get_official_index(source_id: str = "rbi-nbfc-credit-2026"):
     """Lazily build an isolated index for each explicitly selected source."""
     global _official_embeddings

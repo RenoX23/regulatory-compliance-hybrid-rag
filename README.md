@@ -7,7 +7,7 @@ IndicCompliance is a regulatory research prototype that combines dense search, B
 - The existing Streamlit application and API still use **project-generated summaries rendered as PDFs**, not the official source snapshots. Their page numbers refer to those generated PDFs. Do not rely on the app's claims that its corpus is authentic or its answers legally verified.
 - The historical benchmark report uses heuristic measures, including word overlap labeled as faithfulness and a nonstandard reciprocal-rank calculation. Its pass labels and displayed metrics are not evidence of production accuracy or zero hallucinations.
 - Citation matching checks whether a citation string matches retrieved metadata. It does not check whether a claim is supported by the source.
-- With reranking disabled, the legacy API returns retrieved passages only; RRF scores are not calibrated answer confidence.
+- With reranking disabled, the demo API can still use the selected provider. RRF scores describe ranking and are not used as answer confidence.
 - The official source snapshots use a separate index from the legacy Streamlit answer pipeline. The new web interface offers both paths. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
 - The API exposes `/experimental/source-search` for passage retrieval from separately selected RBI NBFC, RBI commercial-bank, and SEBI surveillance snapshots. Small pilots have missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
 - Retrieved passages include the original document URL and a page link. The score probe found overlap between answerable and out-of-scope questions, so the source-search endpoint does not use a score-based refusal threshold.
@@ -35,7 +35,7 @@ python -m src.run_indexing
 uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. The interface supports light and dark themes; it follows the system preference until a theme is selected and remembers that selection in the browser. The official-source answer mode requires `GROQ_API_KEY` in the environment or an ignored `.env` file. The demo corpus can run without an API key using the offline passages provider. The old Streamlit UI can still be started with `streamlit run app.py`; it uses the generated-corpus demo and contains outdated claims, so use the new interface instead.
+Open `http://127.0.0.1:8000` for the audit workspace, corpus browser, evaluation tables, and architecture walkthrough. The theme follows your system preference until you choose light or dark. Official-source AI answers require `GROQ_API_KEY` in the environment or an ignored `.env` file. You can browse passages offline in either collection. Run `streamlit run app.py` to open the original interface for comparison.
 
 To inspect the source snapshots and run the exploratory retrieval check:
 

@@ -9,7 +9,7 @@ function updateThemeToggle() {
   themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
   themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
   themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#151d1a' : '#f5f4ed');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#101822' : '#f5f6f8');
 }
 themeToggle.addEventListener('click', () => {
   const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -36,22 +36,27 @@ const examples = {
 };
 
 function isDemo() { return scope.value.startsWith('demo-'); }
-function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function safeUrl(value) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; }
   catch { return null; }
 }
 function refreshScope() {
-  $('#provider-field').hidden = !isDemo();
+  $('#provider').hidden = !isDemo();
+  $('#official-provider').hidden = isDemo();
   $('#scope-note').textContent = isDemo()
-    ? 'Demonstration corpus · Project-generated summaries, not official source documents. Without reranking, unrelated questions may return passages.'
-    : 'Official dated snapshot · AI answers require a configured Groq key. Check the source and later amendments.';
+    ? 'Project-generated demonstration collection'
+    : 'Official source snapshot';
   const container = $('#examples');
   container.replaceChildren();
   for (const item of examples[scope.value]) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'example'; button.textContent = item;
-    button.addEventListener('click', () => { question.value = item; question.focus(); });
+    button.addEventListener('click', () => {
+      $('.nav-link[data-view="research"]').click();
+      question.value = item;
+      question.setCustomValidity('');
+      question.focus();
+    });
     container.append(button);
   }
 }
@@ -66,53 +71,132 @@ document.querySelectorAll('.nav-link').forEach(button => button.addEventListener
   if (button.dataset.view === 'sources') loadSources();
 }));
 
+function catalogTable(title, headings, rows, filterable = false) {
+  const section = document.createElement('section');
+  section.className = 'panel catalog';
+  const heading = document.createElement('h2');
+  heading.textContent = title;
+  section.append(heading);
+  const wrapper = document.createElement('div');
+  wrapper.className = 'table-wrap';
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-label', title);
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  headings.forEach(label => {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    header.append(cell);
+  });
+  const body = table.createTBody();
+  const entries = rows.map(values => {
+    const row = body.insertRow();
+    values.forEach(value => {
+      const cell = row.insertCell();
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value ?? '—';
+    });
+    return {row, text: row.textContent.toLowerCase()};
+  });
+  if (filterable) {
+    const filter = document.createElement('input');
+    filter.type = 'search';
+    filter.className = 'filter-input';
+    filter.placeholder = 'Search by title, regulator or reference';
+    filter.setAttribute('aria-label', 'Filter demonstration documents');
+    const count = document.createElement('p');
+    count.setAttribute('role', 'status');
+    const update = () => {
+      const term = filter.value.trim().toLowerCase();
+      let visible = 0;
+      for (const {row, text} of entries) {
+        row.hidden = !text.includes(term);
+        if (!row.hidden) visible += 1;
+      }
+      count.textContent = `${visible} of ${entries.length} documents`;
+    };
+    filter.addEventListener('input', update);
+    update();
+    section.append(filter, count);
+  }
+  wrapper.append(table);
+  section.append(wrapper);
+  return section;
+}
+
 async function loadSources() {
   const list = $('#source-list');
-  if (list.dataset.loaded) return;
+  if (list.dataset.state) return;
+  list.dataset.state = 'loading';
   try {
-    const response = await fetch('/experimental/sources');
-    if (!response.ok) throw new Error('The source catalog is temporarily unavailable.');
-    const data = await response.json();
-    list.replaceChildren();
-    data.sources.forEach((source, index) => {
-      const row = document.createElement('article'); row.className = 'source-row';
+    const [official, demo] = await Promise.all(['/experimental/sources', '/corpus/demo'].map(async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('The source catalog is temporarily unavailable.');
+      return response.json();
+    }));
+    const officialRows = official.sources.map(source => {
       const url = safeUrl(source.source_url);
-      row.innerHTML = `<span class="num">0${index + 1}</span><h2>${escapeHtml(source.title)}</h2><p>${escapeHtml(source.issuer)}<br>${escapeHtml(source.status_note)}</p>`;
-      if (url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'OPEN SOURCE ↗'; row.append(a); }
-      list.append(row);
+      const link = document.createElement(url ? 'a' : 'span');
+      link.textContent = source.title;
+      if (url) { link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      return [link, source.issuer, source.document_updated, source.pages, source.status_note];
     });
-    list.dataset.loaded = 'true';
-  } catch (error) { list.textContent = error.message; }
+    const demoRows = demo.documents.map(doc => [doc.regulator, doc.title, doc.circular_number, doc.issue_date, doc.subject]);
+    list.replaceChildren(
+      catalogTable('Official snapshots', ['Document', 'Issuer', 'Updated', 'Pages', 'Version notes'], officialRows),
+      catalogTable('Demonstration documents · generated summaries', ['Regulator', 'Title', 'Reference', 'Date', 'Subject'], demoRows, true)
+    );
+    list.dataset.state = 'loaded';
+  } catch (error) {
+    list.textContent = error.message;
+    delete list.dataset.state;
+  }
 }
 
 function addEvidence(passages, demo) {
   const container = $('#evidence'); container.replaceChildren();
-  if (!passages.length) return;
-  const title = document.createElement('div'); title.className = 'evidence-title'; title.textContent = `RETRIEVED PASSAGES / ${passages.length}`; container.append(title);
+  if (!passages.length) { container.textContent = 'No passages were returned.'; return; }
   passages.forEach((passage, i) => {
     const metadata = demo ? passage.metadata : passage;
     const details = document.createElement('details'); details.className = 'passage';
+    details.open = i === 0;
     const summary = document.createElement('summary');
-    summary.textContent = `${String(i + 1).padStart(2, '0')}  ${metadata.title || 'Source passage'} · page ${demo ? metadata.page_number : passage.page_number}`;
+    const reference = demo ? String(i + 1).padStart(2, '0') : `S${i + 1}`;
+    summary.textContent = `${reference} · ${metadata.title || 'Source passage'} · page ${metadata.page_number}`;
     const body = document.createElement('p'); body.textContent = demo ? passage.content : passage.text;
-    details.append(summary, body);
+    const context = document.createElement('p');
+    context.className = 'metadata';
+    context.textContent = demo
+      ? [metadata.section_number, metadata.clause_number, metadata.circular_number].filter(Boolean).join(' · ')
+      : [metadata.source_id, metadata.version_status].filter(Boolean).join(' · ');
+    details.append(summary, context, body);
     const url = !demo && safeUrl(passage.source_page_url);
     if (url) { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open original page ↗'; details.append(link); }
     container.append(details);
   });
 }
 
-function displayAnswer(data, demo, selectedScope, started) {
+function displayAnswer(data, demo, selectedScope, started, reranked, searchOnly) {
   const answer = $('#answer'); answer.replaceChildren();
-  const text = data.answer || 'No answer was returned.';
-  text.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
-    if (part.startsWith('**') && part.endsWith('**')) { const strong = document.createElement('strong'); strong.textContent = part.slice(2, -2); answer.append(strong); }
-    else answer.append(document.createTextNode(part.replace(/^#{1,3}\s+/gm, '')));
+  const text = searchOnly ? 'Browse the retrieved passages for this question.' :
+    data.answer?.replace(/^INSUFFICIENT_(?:REGULATORY_)?EVIDENCE.*$/s, 'The selected passages did not support an answer.') || 'No answer was returned.';
+  text.replace(/^#{1,3}\s+/gm, '').split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g).forEach((part, index) => {
+    if (index % 2 === 0) {
+      answer.append(document.createTextNode(part));
+      return;
+    }
+    const bold = part.startsWith('**');
+    const emphasis = document.createElement(bold ? 'strong' : 'em');
+    emphasis.textContent = bold ? part.slice(2, -2) : part.slice(1, -1);
+    answer.append(emphasis);
   });
   $('#result-source').textContent = selectedScope;
   const latency = demo ? data.latency_breakdown_ms?.total_pipeline_ms : data.latency_ms?.total;
   $('#result-time').textContent = `${((latency ?? (performance.now() - started)) / 1000).toFixed(1)}s`;
-  $('#result-state').textContent = demo ? (data.grounded ? 'CITATION MATCH' : 'REVIEW') : (data.status === 'answer' ? 'ANSWER READY' : 'REVIEW');
+  const count = data.citations?.length ?? 0;
+  $('#result-state').textContent = searchOnly ? 'Passages only' : count ? `Citations matched: ${count}` : 'Review required';
   const citations = $('#citations'); citations.replaceChildren();
   (data.citations || []).forEach(citation => {
     const element = document.createElement('span'); element.className = 'citation';
@@ -124,7 +208,32 @@ function displayAnswer(data, demo, selectedScope, started) {
     }
     citations.append(element);
   });
-  addEvidence(demo ? (data.retrieved_chunks || []) : (data.retrieved_passages || []), demo);
+  const passages = demo ? data.retrieved_chunks : searchOnly ? data.results : data.retrieved_passages;
+  addEvidence(passages || [], demo);
+  const details = $('#retrieval-details');
+  details.replaceChildren();
+  const timing = data.latency_breakdown_ms || data.latency_ms || {};
+  const rows = [
+    ['Method', reranked ? 'Hybrid + reranking' : 'Hybrid'],
+    ['Passages returned', passages?.length || 0],
+    ['Dense search', timing.dense_retrieval_ms],
+    ['BM25', timing.sparse_retrieval_ms],
+    ['Rank fusion', timing.rrf_fusion_ms],
+    ['Retrieval', timing.retrieval],
+    ['Reranking', reranked ? timing.reranking_ms : undefined],
+    ['Generation', timing.generation_ms ?? timing.generation]
+  ];
+  if (demo && reranked && passages?.length) rows.push(['Top reranker score', data.confidence_score?.toFixed(3)]);
+  for (const [label, value] of rows) {
+    if (value === undefined) continue;
+    const item = document.createElement('div');
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = typeof value === 'number' && label !== 'Passages returned' ? `${value.toFixed(1)} ms` : value;
+    item.append(term, description);
+    details.append(item);
+  }
   $('#result').hidden = false;
 }
 
@@ -134,18 +243,22 @@ $('#query-form').addEventListener('submit', async event => {
   if (query.length < 3) { question.setCustomValidity('Please enter at least three characters.'); question.reportValidity(); return; }
   question.setCustomValidity('');
   const demo = isDemo();
-  const selectedScope = scope.selectedOptions[0].textContent;
+  const searchOnly = !demo && $('#official-provider').value === 'search';
+  const reranked = $('#rerank').checked;
+  const collection = scope.selectedOptions[0].textContent;
+  const selectedScope = demo ? `Demo · ${collection}` : collection;
   const payload = demo
-    ? {query, top_k: Number($('#top-k').value), enable_reranking: $('#rerank').checked, provider: $('#provider').value, regulator_filter: scope.value === 'demo-all' ? null : scope.value.slice(5)}
-    : {query, top_k: Number($('#top-k').value), rerank: $('#rerank').checked, source_id: scope.value};
+    ? {query, top_k: Number($('#top-k').value), enable_reranking: reranked, provider: $('#provider').value || null, regulator_filter: scope.value === 'demo-all' ? null : scope.value.slice(5)}
+    : {query, top_k: Number($('#top-k').value), rerank: reranked, source_id: scope.value};
   const started = performance.now();
   $('#empty-state').hidden = true; $('#result').hidden = true; $('#error').hidden = true; $('#loading').hidden = false;
   $('#submit').disabled = true; $('#result-state').textContent = 'SEARCHING';
   try {
-    const response = await fetch(demo ? '/query' : '/experimental/source-answer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const path = demo ? '/query' : searchOnly ? '/experimental/source-search' : '/experimental/source-answer';
+    const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
     const data = await response.json();
     if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'The request could not be completed.');
-    displayAnswer(data, demo, selectedScope, started);
+    displayAnswer(data, demo, selectedScope, started, reranked, searchOnly);
   } catch (error) {
     $('#error').textContent = error.message || 'Unable to connect to the service.';
     $('#error').hidden = false; $('#result-state').textContent = 'UNAVAILABLE';

@@ -1,14 +1,13 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ed">
-  <meta name="description" content="Explore financial regulations with source-linked research.">
-  <title>IndicCompliance — Regulatory research</title>
+  <meta name="theme-color" content="#f5f6f8">
+  <title>IndicCompliance | Regulatory research</title>
   <script>
     let savedTheme = null;
-    try { savedTheme = localStorage.getItem('indic-theme'); } catch (_) { /* Use the system preference. */ }
+    try { savedTheme = localStorage.getItem('indic-theme'); } catch (_) {}
     if (savedTheme === 'dark' || (savedTheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
       document.documentElement.dataset.theme = 'dark';
     }
@@ -18,55 +17,105 @@
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="IndicCompliance home"><span class="brand-mark">i<span>.</span></span><span>Indic<span class="brand-light">Compliance</span><small>REGULATORY RESEARCH</small></span></a>
-    <nav aria-label="Main navigation">
-      <button class="nav-link active" data-view="research" aria-current="page">Research</button>
-      <button class="nav-link" data-view="sources">Sources</button>
-      <button class="nav-link" data-view="about">About & evaluation</button>
+  <aside class="sidebar">
+    <a class="brand" href="/">Indic<span>Compliance</span></a>
+    <nav aria-label="Workspace">
+      <button class="nav-link active" data-view="research" aria-current="page">Audit query</button>
+      <button class="nav-link" data-view="sources">Regulatory corpus</button>
+      <button class="nav-link" data-view="evaluation">Evaluation</button>
+      <button class="nav-link" data-view="architecture">System architecture</button>
     </nav>
-    <div class="header-actions"><span class="project-label"><span></span> RESEARCH PROTOTYPE</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button></div>
-  </header>
-
-  <main>
-    <section id="research" class="view active" aria-labelledby="research-title">
-      <div class="intro">
-        <div><p class="eyebrow"><span>01</span> RESEARCH WORKSPACE</p><h1 id="research-title">Find the rule.<br><em>Follow the source.</em></h1><p class="intro-copy">Explore financial regulations with AI-assisted answers and the passages behind them.</p></div>
-        <div class="intro-note"><span class="note-icon">↗</span><p>Start with a question,<br>then check the evidence.</p><span>BUILT FOR EXPLORATION</span></div>
-      </div>
-      <div class="workspace">
-        <section class="question-panel" aria-labelledby="question-title">
-          <div class="section-heading"><div><span class="section-number">01 / QUESTION</span><h2 id="question-title">What are you researching?</h2></div><span class="heading-icon">↗</span></div>
-          <form id="query-form">
-            <label for="question" class="sr-only">Your regulatory question</label>
-            <textarea id="question" maxlength="1000" required placeholder="Ask a question about the selected source…"></textarea>
-            <div class="form-bottom"><span>Answers use the selected source below.</span><button class="primary-button" type="submit" id="submit">Research question <span>↗</span></button></div>
-          </form>
-          <div class="examples"><span>TRY AN EXAMPLE</span><div id="examples"></div></div>
-          <div class="source-settings">
-            <div class="settings-head"><div><span class="section-number">02 / SCOPE</span><h2>Research settings</h2></div><span class="settings-note">Choose your context</span></div>
-            <div class="settings-grid">
-              <label>Document collection<select id="scope"><optgroup label="Official source snapshots"><option value="rbi-nbfc-credit-2026">RBI · NBFC credit facilities</option><option value="rbi-commercial-bank-credit-2026">RBI · Commercial bank credit</option><option value="sebi-surveillance-2026">SEBI · Market surveillance</option></optgroup><optgroup label="Original demonstration corpus"><option value="demo-all">Demo · All regulators</option><option value="demo-RBI">Demo · RBI</option><option value="demo-SEBI">Demo · SEBI</option><option value="demo-STATUTORY">Demo · Statutory</option></optgroup></select></label>
-              <label id="provider-field" hidden>Answer provider<select id="provider"><option value="deterministic">Passages · offline</option><option value="groq">Groq · AI answer</option><option value="gemini">Gemini · AI answer</option></select></label>
-              <label>Evidence passages<select id="top-k"><option value="3">3 passages</option><option value="1">1 passage</option><option value="5">5 passages</option><option value="6">6 passages</option></select></label>
-              <label class="toggle-label"><span>Rerank results<small>More precise ordering may take longer.</small></span><input id="rerank" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
-            </div>
-            <p id="scope-note" class="scope-note">Official dated snapshot · AI answers require a configured Groq key. Check the source and later amendments.</p>
-          </div>
-        </section>
-        <aside class="result-panel" aria-labelledby="result-title" aria-live="polite">
-          <div class="result-top"><div><span class="section-number">03 / RESPONSE</span><h2 id="result-title">Research findings</h2></div><span id="result-state" class="status">READY</span></div>
-          <div id="empty-state" class="empty-state"><div class="document-mark"><span>§</span><i></i><i></i><i></i></div><h3>Your research starts here.</h3><p>Ask a question to see an answer, citations, and the source passages in one place.</p><span class="empty-caption">THE EVIDENCE IS PART OF THE ANSWER</span></div>
-          <div id="loading" class="loading" hidden><div class="loader"></div><h3>Reviewing the source</h3><p>Searching and preparing your answer. The first request can take longer while models load.</p></div>
-          <div id="result" hidden><div class="answer-meta"><span id="result-source"></span><span id="result-time"></span></div><div id="answer" class="answer"></div><p class="answer-disclaimer">Research aid only. Generated answers may be wrong. Review the original material and applicability.</p><div id="citations"></div><div id="evidence"></div></div>
-          <div id="error" class="error" role="alert" hidden></div>
-        </aside>
-      </div>
-      <div class="bottom-line"><span>INDICCOMPLIANCE <b> / </b> A CLOSER LOOK AT THE DETAILS</span><span>RBI &nbsp;·&nbsp; SEBI &nbsp;·&nbsp; RESEARCH</span></div>
+    <section class="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Retrieval settings</h2>
+      <label>Collection
+        <select id="scope">
+          <optgroup label="Official snapshots">
+            <option value="rbi-nbfc-credit-2026">RBI · NBFC credit facilities</option>
+            <option value="rbi-commercial-bank-credit-2026">RBI · Commercial bank credit</option>
+            <option value="sebi-surveillance-2026">SEBI · Market surveillance</option>
+          </optgroup>
+          <optgroup label="Original demonstration corpus">
+            <option value="demo-all">All regulators</option>
+            <option value="demo-RBI">RBI</option>
+            <option value="demo-SEBI">SEBI</option>
+            <option value="demo-STATUTORY">Statutory</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>Top-K passages
+        <select id="top-k"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+      </label>
+      <label class="toggle-label"><input id="rerank" type="checkbox"> Cross-encoder reranking</label>
+      <label>Answer provider
+        <select id="official-provider"><option value="search">Offline · source passages</option><option value="answer" selected>Groq · AI answer</option></select>
+        <select id="provider" hidden><option value="deterministic">Deterministic · offline</option><option value="">Auto · server configuration</option><option value="groq">Groq</option><option value="gemini">Gemini</option></select>
+      </label>
+      <p id="scope-note" class="scope-note"></p>
     </section>
-    <section id="sources" class="view content-view" aria-labelledby="sources-title"><p class="eyebrow"><span>02</span> THE COLLECTION</p><h1 id="sources-title">Know your <em>sources.</em></h1><p class="view-lead">Official snapshots are selected individually and may be updated after their recorded date. Open the original document to check context and later changes.</p><div id="source-list" class="source-list"><p>Loading source catalog…</p></div><div class="info-box"><strong>About the original demo collection</strong><p>The original app's RBI, SEBI, and statutory materials are project-generated summaries. They are available for demonstrating the existing workflow, not as official legal documents.</p></div></section>
-    <section id="about" class="view content-view" aria-labelledby="about-title"><p class="eyebrow"><span>03</span> HOW IT WORKS</p><h1 id="about-title">Built to make<br><em>evidence visible.</em></h1><p class="view-lead">The system combines keyword and semantic retrieval, with optional reranking, before presenting source passages alongside an answer.</p><div class="about-grid"><article><span>01</span><h2>Retrieve</h2><p>Dense and keyword search find candidate passages. Reciprocal rank fusion combines their rankings.</p></article><article><span>02</span><h2>Answer</h2><p>A configured model produces an answer using selected passages. The offline demo returns passages instead.</p></article><article><span>03</span><h2>Review</h2><p>Source IDs, page numbers and retrieved context help you inspect what the response was based on.</p></article></div><div class="info-box"><strong>What the tests show</strong><p>In one four-question SEBI retrieval pilot, the labeled passage appeared in the top three for 2/4 dense searches, 4/4 hybrid searches, and 3/4 reranked searches. These contributor-authored cases are a small sample, not a general accuracy benchmark. Valid citations do not prove a claim is supported; the reports include observed answer errors.</p><a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag/blob/portfolio-improvements/eval/reports/sebi_retrieval_pilot.md" target="_blank" rel="noopener noreferrer">Explore the evaluation ↗</a></div></section>
+    <section class="examples" aria-labelledby="examples-title"><h2 id="examples-title">Sample inquiries</h2><div id="examples"></div></section>
+  </aside>
+  <main>
+    <header class="workspace-header">
+      <a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
+    </header>
+    <section id="research" class="view active" aria-labelledby="research-title">
+      <h1 id="research-title">Compliance audit</h1>
+      <p class="lead">Search regulatory provisions and inspect the passages behind each answer.</p>
+      <form id="query-form">
+        <label for="question" class="sr-only">Regulatory question</label>
+        <input id="question" placeholder="Ask a question or enter a provision reference" required minlength="3" maxlength="1000">
+        <button id="submit" class="primary-button" type="submit">Run query</button>
+      </form>
+      <div id="loading" role="status" class="notice" hidden>Searching the selected collection…</div>
+      <p id="error" role="alert" class="notice error" hidden></p>
+      <div id="empty-state" class="result-grid">
+        <article class="panel"><h2>Audit response</h2><p>Choose a sample inquiry or enter your own question.</p></article>
+        <article class="panel"><h2>Retrieved passages</h2><p>Source excerpts and page references will appear here.</p></article>
+      </div>
+      <div id="result" hidden>
+        <div class="answer-meta" aria-live="polite"><span id="result-state"></span><span id="result-source"></span><span id="result-time"></span></div>
+        <div class="result-grid">
+          <article class="panel"><h2>Audit response</h2><div id="answer" class="answer"></div><div id="citations"></div></article>
+          <article class="panel"><h2>Retrieved passages</h2><div id="evidence"></div></article>
+        </div>
+        <details class="panel retrieval"><summary>Retrieval details</summary><dl id="retrieval-details"></dl></details>
+      </div>
+    </section>
+    <section id="sources" class="view" aria-labelledby="sources-title">
+      <h1 id="sources-title">Regulatory corpus</h1>
+      <p class="lead">Browse the official snapshots and the original demonstration collection.</p>
+      <div id="source-list"><p>Loading source catalog…</p></div>
+    </section>
+    <section id="evaluation" class="view" aria-labelledby="evaluation-title">
+      <h1 id="evaluation-title">Evaluation</h1>
+      <p class="lead">Compare retrieval methods on the labeled cases and see what changed from the original workflow.</p>
+      <section class="panel"><h2>Expected passage in the top three</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Official snapshot</th><th scope="col">Dense</th><th scope="col">Hybrid</th><th scope="col">Hybrid + reranking</th></tr></thead>
+          <tbody><tr><th scope="row">RBI · NBFC credit facilities</th><td>8 / 10</td><td>9 / 10</td><td>10 / 10</td></tr>
+          <tr><th scope="row">RBI · Commercial bank credit</th><td>4 / 4</td><td>4 / 4</td><td>3 / 4</td></tr>
+          <tr><th scope="row">SEBI · Market surveillance</th><td>2 / 4</td><td>4 / 4</td><td>3 / 4</td></tr></tbody></table></div>
+        <p>Each hit requires the expected phrase on the labeled PDF page. The small, contributor-authored sets measure retrieval. Generated answer accuracy was evaluated separately.</p>
+        <a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag/tree/portfolio-improvements/eval/reports">Methods and evaluation reports ↗</a>
+      </section>
+      <section class="panel"><h2>Original and updated query workflow</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Reranking disabled</th><th scope="col">Original</th><th scope="col">Updated</th></tr></thead><tbody>
+          <tr><th scope="row">Queries that returned passages in the response</th><td>0 / 10</td><td>10 / 10</td></tr>
+          <tr><th scope="row">Expected demo document in the top three</th><td>9 / 10</td><td>9 / 10</td></tr>
+        </tbody></table></div><p>Both versions used the same index and ten existing demo cases.</p>
+      </section>
+    </section>
+    <section id="architecture" class="view" aria-labelledby="architecture-title">
+      <h1 id="architecture-title">System architecture</h1>
+      <p class="lead">From a regulatory question to a ranked set of source passages.</p>
+      <ol class="pipeline">
+        <li class="panel"><h2>Dense search</h2><p>BGE embeddings and ChromaDB retrieve passages by semantic similarity.</p></li>
+        <li class="panel"><h2>Keyword search</h2><p>BM25 retrieves lexical matches, including terms and provision identifiers.</p></li>
+        <li class="panel"><h2>Rank fusion</h2><p>Reciprocal rank fusion combines both rankings. It uses rank position because dense and BM25 scores use different scales.</p></li>
+        <li class="panel"><h2>Optional reranking</h2><p>A cross-encoder scores question and passage pairs before selecting the top-K passages. The evaluation shows where this helped and where it missed labeled passages.</p></li>
+        <li class="panel"><h2>Answer and citations</h2><p>The selected provider receives the retrieved passages. The app checks citation references against those passages. Open the cited pages to assess the answer’s claims and context.</p></li>
+      </ol>
+    </section>
   </main>
-  <footer><span>INDICCOMPLIANCE <i>©</i> RESEARCH PROTOTYPE</span><span>Built for exploration. Not legal advice.</span><a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag" target="_blank" rel="noopener noreferrer">VIEW PROJECT ↗</a></footer>
 </body>
 </html>
