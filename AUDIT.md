@@ -21,3 +21,7 @@ Reviewed revision: `900282a`. Review date: 2026-12-06.
 - GitHub Actions passed on revision `71a93ad`; the run for `900282a` was still in progress at review time. Verify the exact candidate revision before a full PASS verdict.
 
 UI design and final deployment are intentionally deferred for owner direction. This audit supports a source-search prototype handoff with the limitations above; it does not establish a validated legal-answer system or production readiness.
+
+## Verification follow-up
+
+On 2026-12-06, revision `0727bfe` passed GitHub Actions and the local suite: 64 tests passed with two dependency deprecation warnings. `ruff check .`, `mypy src --ignore-missing-imports`, and `python corpus/verify.py` passed. A wheel build with `python -m build --wheel --no-isolation` passed with a setuptools license-metadata deprecation warning. The Docker image build remains unverified because the local daemon was unavailable. This follow-up changes no verdict about legal answers, source completeness, or deployment.
