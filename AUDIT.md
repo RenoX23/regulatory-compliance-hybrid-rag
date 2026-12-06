@@ -61,3 +61,7 @@ The new local web interface provides dated-source Q&A, the original demo regulat
 Full local suite at the interface candidate: 93 tests passed with two dependency warnings. Subsequent prompt changes passed 12 focused tests; Ruff and mypy passed, as did the wheel build with a setuptools metadata warning. The Docker daemon is unavailable, so the container build remains unverified. The container launch configuration was changed to serve the new UI but has not been deployed. A public release also requires provider cost and abuse controls, deployment verification, and review of the known answer errors. The UI retains a clearly labeled synthetic demo corpus rather than representing it as official law.
 
 Verdict: **local prototype improved; public release incomplete**. The measured no-reranking improvement is limited to passage availability on the specified demo cases. The system remains a research aid and requires source review.
+
+## Theme follow-up
+
+The interface now provides a light/dark switch with a browser-saved selection and a system preference default. In a local browser, switching both ways, persistence across reloads, system preference changes, and a 390px viewport were checked. The web-interface tests, JavaScript syntax check, Ruff, and wheel build passed; the wheel includes the theme stylesheet. This visual check does not alter the release verdict above.

@@ -11,7 +11,10 @@ def test_research_interface_and_assets_are_served():
     assert response.status_code == 200
     assert "Find the rule." in response.text
     assert 'id="query-form"' in response.text
+    assert 'id="theme-toggle"' in response.text
+    assert 'aria-pressed="false"' in response.text
     assert client.get("/assets/style.css").status_code == 200
+    assert client.get("/assets/theme.css").status_code == 200
     assert client.get("/assets/app.js").status_code == 200
 
 

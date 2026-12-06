@@ -35,7 +35,7 @@ python -m src.run_indexing
 uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. The official-source answer mode requires `GROQ_API_KEY` in the environment or an ignored `.env` file. The demo corpus can run without an API key using the offline passages provider. The old Streamlit UI can still be started with `streamlit run app.py`; it uses the generated-corpus demo and contains outdated claims, so use the new interface instead.
+Open `http://127.0.0.1:8000`. The interface supports light and dark themes; it follows the system preference until a theme is selected and remembers that selection in the browser. The official-source answer mode requires `GROQ_API_KEY` in the environment or an ignored `.env` file. The demo corpus can run without an API key using the offline passages provider. The old Streamlit UI can still be started with `streamlit run app.py`; it uses the generated-corpus demo and contains outdated claims, so use the new interface instead.
 
 To inspect the source snapshots and run the exploratory retrieval check:
 

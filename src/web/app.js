@@ -1,6 +1,30 @@
 const $ = (selector) => document.querySelector(selector);
 const scope = $('#scope');
 const question = $('#question');
+const themeToggle = $('#theme-toggle');
+
+function updateThemeToggle() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
+  themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#151d1a' : '#f5f4ed');
+}
+themeToggle.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = nextTheme;
+  try { localStorage.setItem('indic-theme', nextTheme); } catch (_) { /* Theme still works for this page. */ }
+  updateThemeToggle();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('indic-theme'); } catch (_) { /* Follow the system preference. */ }
+  if (savedTheme === 'light' || savedTheme === 'dark') return;
+  document.documentElement.dataset.theme = event.matches ? 'dark' : 'light';
+  updateThemeToggle();
+});
+updateThemeToggle();
 const examples = {
   'rbi-nbfc-credit-2026': ['What is the cooling-off period for a digital loan?', 'What is the limit on a default loss guarantee?'],
   'rbi-commercial-bank-credit-2026': ['What is the minimum cooling-off period for a bank digital loan?', 'Which portal receives digital lending app reports?'],

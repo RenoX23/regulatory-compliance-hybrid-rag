@@ -6,7 +6,15 @@
   <meta name="theme-color" content="#f5f4ed">
   <meta name="description" content="Explore financial regulations with source-linked research.">
   <title>IndicCompliance — Regulatory research</title>
+  <script>
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('indic-theme'); } catch (_) { /* Use the system preference. */ }
+    if (savedTheme === 'dark' || (savedTheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/theme.css">
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
@@ -17,7 +25,7 @@
       <button class="nav-link" data-view="sources">Sources</button>
       <button class="nav-link" data-view="about">About & evaluation</button>
     </nav>
-    <span class="project-label"><span></span> RESEARCH PROTOTYPE</span>
+    <div class="header-actions"><span class="project-label"><span></span> RESEARCH PROTOTYPE</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button></div>
   </header>
 
   <main>
