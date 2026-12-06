@@ -100,6 +100,10 @@ def search_official_sources(request: SourceSearchRequest) -> Dict[str, Any]:
             results = rerank_passages(request.query, candidates, get_official_reranker(), request.top_k)
         else:
             results = get_official_index().search(request.query, top_k=request.top_k)
+        results = [
+            {**result, "source_page_url": f"{result['source_url']}#page={result['page_number']}"}
+            for result in results
+        ]
     except Exception:
         logger.exception("Experimental source search failed")
         raise HTTPException(status_code=503, detail="Source search is temporarily unavailable.") from None

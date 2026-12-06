@@ -20,6 +20,7 @@ def test_source_search_exposes_provenance_without_claiming_legal_answer(monkeypa
     assert body["retrieval_method"] == "hybrid"
     assert body["results"][0]["page_number"] == 4
     assert body["results"][0]["source_url"] == "https://example.org/doc.pdf"
+    assert body["results"][0]["source_page_url"] == "https://example.org/doc.pdf#page=4"
     assert "answer" not in body
 
 
@@ -27,7 +28,8 @@ def test_source_search_optional_reranking(monkeypatch):
     class FakeIndex:
         def search(self, query, top_k, candidate_k):
             assert top_k == 20 and candidate_k == 20
-            return [{"text": "first", "page_number": 1}, {"text": "second", "page_number": 2}]
+            return [{"text": "first", "page_number": 1, "source_url": "https://example.org/doc.pdf"},
+                    {"text": "second", "page_number": 2, "source_url": "https://example.org/doc.pdf"}]
 
     class FakeModel:
         def predict(self, pairs, show_progress_bar):
