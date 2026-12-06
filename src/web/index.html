@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -17,7 +17,7 @@
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar">
+  <header class="workspace-header">
     <a class="brand" href="/">Indic<span>Compliance</span></a>
     <nav aria-label="Workspace">
       <button class="nav-link active" data-view="research" aria-current="page">Audit query</button>
@@ -25,6 +25,24 @@
       <button class="nav-link" data-view="evaluation">Evaluation</button>
       <button class="nav-link" data-view="architecture">System architecture</button>
     </nav>
+    <div class="header-actions">
+      <a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="research" class="view active" aria-labelledby="research-title">
+      <h1 id="research-title">Find the rule. <em>Follow the source.</em></h1>
+      <p class="lead">Explore financial regulations with AI-assisted answers and the passages behind them.</p>
+      <div class="research-grid">
+      <section class="panel question-card" aria-labelledby="question-title">
+      <h2 id="question-title">What are you researching?</h2>
+      <form id="query-form">
+        <label for="question" class="sr-only">Regulatory question</label>
+        <textarea id="question" placeholder="Ask a question or enter a provision reference" required minlength="3" maxlength="1000"></textarea>
+        <button id="submit" class="primary-button" type="submit">Research question</button>
+      </form>
+    <section class="examples" aria-labelledby="examples-title"><h2 id="examples-title">Sample inquiries</h2><div id="examples"></div></section>
     <section class="settings" aria-labelledby="settings-title">
       <h2 id="settings-title">Retrieval settings</h2>
       <label>Collection
@@ -52,27 +70,12 @@
       </label>
       <p id="scope-note" class="scope-note"></p>
     </section>
-    <section class="examples" aria-labelledby="examples-title"><h2 id="examples-title">Sample inquiries</h2><div id="examples"></div></section>
-  </aside>
-  <main>
-    <header class="workspace-header">
-      <a href="https://github.com/RenoX23/regulatory-compliance-hybrid-rag" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
-    </header>
-    <section id="research" class="view active" aria-labelledby="research-title">
-      <h1 id="research-title">Find the rule. <em>Follow the source.</em></h1>
-      <p class="lead">Explore financial regulations with AI-assisted answers and the passages behind them.</p>
-      <form id="query-form">
-        <label for="question" class="sr-only">Regulatory question</label>
-        <input id="question" placeholder="Ask a question or enter a provision reference" required minlength="3" maxlength="1000">
-        <button id="submit" class="primary-button" type="submit">Research question</button>
-      </form>
+      </section>
+      <section class="panel findings-card" aria-labelledby="findings-title">
+      <h2 id="findings-title">Research findings</h2>
       <div id="loading" role="status" class="notice" hidden>Searching the selected collection…</div>
       <p id="error" role="alert" class="notice error" hidden></p>
-      <div id="empty-state" class="result-grid">
-        <article class="panel"><h2>Audit response</h2><p>Choose a sample inquiry or enter your own question.</p></article>
-        <article class="panel"><h2>Retrieved passages</h2><p>Source excerpts and page references will appear here.</p></article>
-      </div>
+      <div id="empty-state" class="empty-state"><span aria-hidden="true">?</span><h3>Your research starts here.</h3><p>Ask a question to see an answer, citations, and the source passages.</p></div>
       <div id="result" hidden>
         <div class="answer-meta" aria-live="polite"><span id="result-state"></span><span id="result-source"></span><span id="result-time"></span></div>
         <div class="result-grid">
@@ -80,6 +83,8 @@
           <article class="panel"><h2>Retrieved passages</h2><div id="evidence"></div></article>
         </div>
         <details class="panel retrieval"><summary>Retrieval details</summary><dl id="retrieval-details"></dl></details>
+      </div>
+      </section>
       </div>
     </section>
     <section id="sources" class="view" aria-labelledby="sources-title">
