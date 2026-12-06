@@ -25,3 +25,15 @@ UI design and final deployment are intentionally deferred for owner direction. T
 ## Verification follow-up
 
 On 2026-12-06, revision `0727bfe` passed GitHub Actions and the local suite: 64 tests passed with two dependency deprecation warnings. `ruff check .`, `mypy src --ignore-missing-imports`, and `python corpus/verify.py` passed. A wheel build with `python -m build --wheel --no-isolation` passed with a setuptools license-metadata deprecation warning. The Docker image build remains unverified because the local daemon was unavailable. This follow-up changes no verdict about legal answers, source completeness, or deployment.
+
+## Source-answer follow-up
+
+Reviewed revision: `b9a6f29`, 2026-12-06. The experimental source-answer endpoint now generates Groq answers over selected RBI NBFC or commercial-bank snapshots with citation-ID checks, selected attribution-pattern checks, and one bounded retry. This supersedes the earlier source-search-only scope; the legacy Streamlit UI is not connected to it.
+
+- At the reviewed code revision the full local suite passed: 77 tests, with two dependency deprecation warnings. Ruff and mypy passed in focused verification. GitHub Actions later passed on revision `16238cc`, which includes the reviewed code; the run for `b9a6f29` was cancelled.
+- Small contributor-authored live checks and a separate five-positive/five-negative set are documented in `eval/reports/source_answer_pilot.md` and `eval/reports/source_answer_check.md`. An attribution error was observed, and a targeted retry did not repeat it. These are not independent validation; citation and attribution checks do not verify all claims.
+- A further five-case adversarial/unsupported probe is documented in `eval/reports/source_answer_adversarial.md`: four explicit refusals and one suppressed invalid-citation output. Its raw suppressed output was not retained. This does not establish prompt-injection resistance.
+- The source corpus is limited to two dated RBI credit-facility snapshots; associated annexes and SEBI coverage are absent. A four-case commercial-bank retrieval pilot and one live answer smoke test are documented in `eval/reports/bank_retrieval_pilot.md`; they are not broad answer-quality evaluation. The existing deployed UI remains misleading. Docker build and final deployment are unverified.
+- A subsequent bank-source answer pilot (`eval/reports/bank_answer_pilot.md`) found a citation-supported answer that confused bank lending restrictions with NBFC restrictions. Four other adversarial prompts returned insufficient evidence. The current checks did not catch the incorrect claim, so generated answers require human review.
+
+Verdict: **INCOMPLETE for a portfolio-grade release**. The experimental answer path is available for frontend integration, but source breadth, independent answer-support and refusal evaluation, final interface, and deployment remain open. Do not present it as a verified legal-answer system.
