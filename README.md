@@ -2,6 +2,8 @@
 
 IndicCompliance is a regulatory research prototype that combines dense search, BM25, reciprocal rank fusion, optional reranking, and source-linked answers. The web interface supports dated official RBI and SEBI snapshots as well as the original demonstration corpus. It is a research and portfolio project, not a tool for making compliance decisions.
 
+[Open the live IndicCompliance demo](https://indiccompliance.vercel.app/)
+
 ## Current limitations
 
 - The existing Streamlit application and API still use **project-generated summaries rendered as PDFs**, not the official source snapshots. Their page numbers refer to those generated PDFs. Do not rely on the app's claims that its corpus is authentic or its answers legally verified.

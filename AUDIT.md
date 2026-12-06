@@ -88,4 +88,6 @@ The official index now reuses per-document vectors keyed to source text and pinn
 
 Vercel built the CPU container and assigned the public alias `https://indiccompliance.vercel.app/`. The first build failed opening the demo SQLite database. The retry passed after moving the demo index paths into writable scratch space and excluding local index artifacts. The image build prepared the official embedding cache.
 
-Unauthenticated requests returned HTTP 200 for the homepage, JavaScript asset, eight-source catalog, and official passage search. The first hosted cross-document search took 11.89 seconds and returned both expected RBI pages. This was a single observation. The hosted answer endpoint returned HTTP 503 because the deployment has no Groq credential. The deployment is usable in source-passages mode. Hosted answer generation remains unverified.
+Unauthenticated requests returned HTTP 200 for the homepage, JavaScript asset, eight-source catalog, and official passage search. The first hosted cross-document search took 11.89 seconds and returned both expected RBI pages. The initial deployment served source passages and returned HTTP 503 for AI answers until the Groq credential was configured.
+
+After owner approval, the Groq credential was stored as a sensitive Vercel production secret. Deployment `dpl_BpHC7s37hXkgXeRwLz6VSh1ztprs` returned a public, unauthenticated answer in 14.48 seconds with HTTP 200 and citations to commercial-bank page 22 and NBFC page 18. This smoke test verifies the hosted answer path on one question.
