@@ -1,0 +1,6 @@
+[
+  {"id":"bank-cooling","query":"What is the minimum cooling-off period for a bank digital loan?","page":22,"evidence":"not being less than one day"},
+  {"id":"bank-dlg-cap","query":"What is the maximum default loss guarantee cover for a bank loan portfolio?","page":28,"evidence":"shall not exceed five per cent"},
+  {"id":"bank-app-reporting","query":"Which portal receives a bank's digital lending app reports?","page":25,"evidence":"Centralised Information Management System (CIMS)"},
+  {"id":"bank-unmatched","query":"Must unmatched lenders be disclosed to the borrower?","page":19,"evidence":"name of the unmatched lenders shall also be disclosed"}
+]
