@@ -28,6 +28,14 @@ def test_fullwidth_citations_and_explained_refusal():
     assert refusal["answer"] == "INSUFFICIENT_EVIDENCE"
 
 
+def test_whitespace_citations_are_normalized_and_validated():
+    source = {"text": "source text", "page_number": 4, "source_url": "https://example.org/doc.pdf", "version_status": "dated"}
+    result = generate_source_answer("Question?", [source], lambda *_: "Finding [ S1 ]")
+    assert result["answer"] == "Finding [S1]"
+    assert result["citations"][0]["page"] == 4
+    assert generate_source_answer("Question?", [source], lambda *_: "Finding [S1] [ S2]")["status"] == "invalid_citations"
+
+
 def test_unverified_named_directions_are_suppressed():
     source = {"text": "A reference to other directions", "page_number": 4,
               "source_url": "https://example.org/doc.pdf", "version_status": "dated"}

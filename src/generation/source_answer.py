@@ -29,8 +29,9 @@ def validate_source_answer(answer: str, passages: list[dict[str, Any]]) -> dict[
     if re.match(r"^INSUFFICIENT_EVIDENCE(?:\s|$|[.:])", answer):
         return {"status": "insufficient_evidence", "answer": "INSUFFICIENT_EVIDENCE", "citations": []}
     answer = re.sub(r"【(S\d+)】", r"[\1]", answer)
+    answer = re.sub(r"\[\s*[Ss]\s*(\d+)\s*\]", r"[S\1]", answer)
     references = re.findall(r"\[S(\d+)\]", answer)
-    source_tags = re.findall(r"\[S[^\]]*\]", answer, flags=re.IGNORECASE)
+    source_tags = re.findall(r"\[\s*S[^\]]*\]", answer, flags=re.IGNORECASE)
     if (not answer or not references or len(source_tags) != len(references)
             or any(int(ref) < 1 or int(ref) > len(passages) for ref in references)):
         return {"status": "invalid_citations", "answer": "Unable to provide an answer with valid source references.", "citations": []}
