@@ -10,7 +10,7 @@ IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian
 - With reranking disabled, the legacy API returns retrieved passages only; RRF scores are not calibrated answer confidence.
 - The official source snapshots and separate experimental retrieval index are not connected to Streamlit or the legacy answer pipeline. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
 - The API exposes `/experimental/source-search` for passage retrieval from the NBFC snapshot, but the small pilot has missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
-- Retrieved passages include the original document URL and a page link. Automated legal-answer generation and score-based refusal are excluded: the score probe found overlap between answerable and out-of-scope questions.
+- Retrieved passages include the original document URL and a page link. The score probe found overlap between answerable and out-of-scope questions, so the source-search endpoint does not use a score-based refusal threshold.
 - Source search optionally accepts `"rerank": true`; CPU reranking is much slower, and neither ranking method verifies a claim.
 - `/experimental/source-answer` can generate source-referenced answers with a configured Groq key. Citation IDs and certain named-source attributions are checked, but these checks do not prove claims. A failed attribution check is retried once, which can increase latency and provider cost. Small live evaluations and limitations are documented in `eval/reports/source_answer_pilot.md` and `eval/reports/source_answer_check.md`.
 
