@@ -40,6 +40,9 @@ USER user
 # Pre-generate corpus and index if not present
 RUN python -m src.run_indexing
 
+# Build the shared official-source vectors once during image construction.
+RUN python -c "from src.api import get_official_index; get_official_index('all')"
+
 # Expose the API and research interface
 EXPOSE 7860
 
