@@ -8,6 +8,8 @@ from typing import Any, Dict, Literal, Optional, get_args
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.config import settings
@@ -277,6 +279,10 @@ def query_regulatory_corpus(request: QueryRequest) -> QueryResponse:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Query string cannot be empty.",
         )
+    if request.provider == "groq" and not settings.GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="Groq is not configured on this server.")
+    if request.provider == "gemini" and not settings.GEMINI_API_KEY:
+        raise HTTPException(status_code=503, detail="Gemini is not configured on this server.")
 
     try:
         pipeline = get_pipeline()
@@ -301,3 +307,13 @@ def get_benchmark_summary() -> Dict[str, Any]:
         )
     with open(report_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+_web_dir = settings.BASE_DIR / "src" / "web"
+if _web_dir.is_dir():
+    app.mount("/assets", StaticFiles(directory=_web_dir), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    def research_interface() -> FileResponse:
+        """Serve the local research interface."""
+        return FileResponse(_web_dir / "index.html")
