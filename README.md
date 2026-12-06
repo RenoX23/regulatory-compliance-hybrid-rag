@@ -1,6 +1,6 @@
 ﻿# IndicCompliance: regulatory retrieval prototype
 
-IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian financial regulatory material. It combines dense search, BM25, reciprocal rank fusion, optional reranking, and a citation-bearing answer interface. It is a research and portfolio project, not a tool for making compliance decisions.
+IndicCompliance is a regulatory research prototype that combines dense search, BM25, reciprocal rank fusion, optional reranking, and source-linked answers. The web interface supports dated official RBI and SEBI snapshots as well as the original demonstration corpus. It is a research and portfolio project, not a tool for making compliance decisions.
 
 ## Current limitations
 
@@ -8,7 +8,7 @@ IndicCompliance is a Python prototype for exploring hybrid retrieval over Indian
 - The historical benchmark report uses heuristic measures, including word overlap labeled as faithfulness and a nonstandard reciprocal-rank calculation. Its pass labels and displayed metrics are not evidence of production accuracy or zero hallucinations.
 - Citation matching checks whether a citation string matches retrieved metadata. It does not check whether a claim is supported by the source.
 - With reranking disabled, the legacy API returns retrieved passages only; RRF scores are not calibrated answer confidence.
-- The official source snapshots and separate experimental retrieval index are not connected to Streamlit or the legacy answer pipeline. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
+- The official source snapshots use a separate index from the legacy Streamlit answer pipeline. The new web interface offers both paths. A snapshot's date and regulated-entity scope matter; subsequent changes may apply.
 - The API exposes `/experimental/source-search` for passage retrieval from separately selected RBI NBFC, RBI commercial-bank, and SEBI surveillance snapshots. Small pilots have missed relevant passages. It returns no legal answer, does not assess whether evidence is sufficient, and is not a production service.
 - Retrieved passages include the original document URL and a page link. The score probe found overlap between answerable and out-of-scope questions, so the source-search endpoint does not use a score-based refusal threshold.
 - Source search optionally accepts `"rerank": true`; CPU reranking is much slower, and neither ranking method verifies a claim.
@@ -32,10 +32,12 @@ python -m venv .venv
 # Activate the environment for your shell, then:
 pip install -r requirements.txt
 python -m src.run_indexing
-streamlit run app.py
+uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-The command above runs the legacy generated-corpus demo. To inspect the new source snapshots and run the exploratory retrieval check:
+Open `http://127.0.0.1:8000`. The official-source answer mode requires `GROQ_API_KEY` in the environment or an ignored `.env` file. The demo corpus can run without an API key using the offline passages provider. The old Streamlit UI can still be started with `streamlit run app.py`; it uses the generated-corpus demo and contains outdated claims, so use the new interface instead.
+
+To inspect the source snapshots and run the exploratory retrieval check:
 
 ```bash
 python corpus/verify.py
